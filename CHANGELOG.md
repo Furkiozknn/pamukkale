@@ -1,5 +1,22 @@
 # Değişiklik günlüğü
 
+## v2.2 · Aralık 2026
+
+Yeni
+- **Tema seçici:** Ayarlar ekranına **Sistem / Aydınlık / Karanlık** tema seçimi eklendi (`arena.pamukkale.settings` içinde `theme` alanı; eski kayıtlar otomatik olarak sistem temasını kullanır).
+- **Dokunmatik kontrol ipucu:** Dokunmatik cihazlarda 1 parmak yerleştirme, uzun basışla silme ve 2 parmakla kamera/yakınlaştırma için tek seferlik ipucu eklendi.
+
+Düzeltme
+- **Aydınlık tema CSS'i:** `:root:not([data-theme="light"])` kuralları `@media (prefers-color-scheme: dark)` içine alındı; aydınlık modda araç tepsisi, seviye kartları ve öğretici simgesi artık koyu stile düşmüyor.
+- **Kayıt koruması (`?auto`, `?nosave`, `?demo`):** Test ve demo bayrakları artık kullanıcının kampanya ve rekor kayıtlarının (`localStorage`) üzerine yazmıyor.
+- **Ses, gölge ve akış hataları:** Sekme gizliyken kuş seslerinin ve müziğin kuyruğa birikmesi önlendi; Düşük → Yüksek kalite geçişinde gölgeler ve parçacık sınırı doğru güncelleniyor; `?sim=N` biten seviyede ikinci kez `finish()` tetiklemiyor; `?auto` botu kaybedilen seviyeyi `won` listesine eklemiyor; `ArenaCore.his` azaltılmış hareket için doğru `reducedMotion` anahtarını okuyor.
+- **Yükleme ekranı, bildirimler ve mobil düzen:** Başlık ekranı yükleme tamamlanana kadar gizlenir; bildirimler (`#toasts`) alt tepsinin üstüne alınarak öğretici/ipucu çubuğunu örtmesi önlendi; dar telefonlarda (`<=430px`) üst bilgi hapı iki satıra rahatça yayılır, kısa yatay ekranda dokunma hedefleri 44 px'e çıkarıldı, 541–760 px aralığında kalan süre sayısı görünür kaldı.
+- **Seviye 1 öğretici ve dil senkronu:** Öğretici 1. adımda 3 yıldızlı çözüm olan **Set** aracını gösterir; sonuç ekranında dil değişince satır içi geri bildirim çubuğu yeni dile güncellenir.
+- **`?noassets` uyumu ve paylaşım kartı:** `?noassets` artık `assets/3d/` 3D dokularını ve gökyüzünü atlayıp prosedürel sahneyi kullanır (`summary().assets` gerçek durumu bildirir); `og:image` ve `twitter:image` `docs/card-3d.jpg` olarak güncellendi.
+- **Çizim ve bellek iyileştirmeleri:** Su yokken veya "Hareketi azalt" açıkken her karede `shimmer` GPU yüklemesi yapılmaz; canlı parçacık yokken tampon güncellenmez; zemin/su örneklemesindeki geçici nesne tahsisleri kaldırıldı; üst çubuk (HUD) yalnız değer değiştiğinde DOM yazar; kalite tespiti için açılan geçici WebGL2 bağlamı serbest bırakılır.
+
+Dokunulmayanlar: su simülasyonu (`PSim`), 23 seviye verisi (`LEVELS`), kayıt anahtarları (`arena.pamukkale.save`, `.settings`, `.best`, `.records`) ve oyun dengesi aynı.
+
 ## v2.1 · Kasım 2026
 
 Yeni
