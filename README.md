@@ -45,6 +45,12 @@
 
 </details>
 
+## What's new in v2.4 (December 2026)
+
+- **Stuck help:** after two losses in a row on a level, press `H` to highlight the first missing solution tool with a glowing ring (memory only, no save key).
+- **Failure diagnosis:** a lost level shows a "Why did it fail?" box with unfilled pools, spilled water and what to try.
+- **Live feedback:** a one-time warning when water first spills (costs ★★), and a one-time Start reminder after 12 s idle.
+
 ## What's new in v2.3 (December 2026)
 
 - **3-star goal at level start:** a toast shows the tool count for ★★★ (and your record when you have one).
