@@ -45,14 +45,29 @@
 
 </details>
 
-## What's new in v2.1 (November 2026)
+## What's new in v2.3 (December 2026)
+
+- **3-star goal at level start:** a toast shows the tool count for ★★★ (and your record when you have one).
+- **3★ streak and lifetime stats:** consecutive 3-star wins are counted (shown on the result screen); the main menu shows total wins, pools, water and best streak (`arena.pamukkale.stats`).
+- **Quick retry on the result screen:** press `R` to retry, `N` for the next level.
+
+## What's new in v2.2 (December 2026)
+
+- **Theme switcher & light-mode fix:** Pick **System**, **Light**, or **Dark** theme in Settings; light mode no longer inherits dark tool and card styles.
+- **Level 1 tutorial & mobile polish:** The tutorial now guides the 3-star dam solution, toasts sit above the bottom tray so they never cover hints or tutorial cards, narrow phones (`<=430px`) give the two-row HUD breathing room, short landscape touch targets stay 44 px, and touch devices show a one-time 1-finger / 2-finger / long-press tip.
+- **Stability, audio & quality fixes:** Background tabs no longer queue birdsong, switching Low → High quality restores shadows and particle cap, `?auto`/`?nosave`/`?demo` never overwrite local saves, `?noassets` skips `assets/3d/` textures and falls back to procedural 3D, and idle water/particle/HUD updates were cut down.
+
+Saves from earlier versions keep working: no existing key changed. Full list: [CHANGELOG.md](CHANGELOG.md).
+
+<details>
+<summary><b>Earlier: v2.1 (November 2026)</b></summary>
 
 - **Level records:** the fewest tools you won each level with are saved locally (`arena.pamukkale.records`); the result screen shows the record and says when you beat it.
 - **A livelier win:** water sparkles burst out of the pools when a level is complete, plus a short buzz on phones; Reduce motion and the Low quality setting turn it down.
-- **What's new window and version tag:** a **Yenilikler / What's new** button on the main menu, `v2.1 · November 2026` and a link to the other games under it.
+- **What's new window and version tag:** a **Yenilikler / What's new** button on the main menu, version tag and a link to the other games under it.
 - **Page fixes:** Turkish and English description, share card (title, description, image text), a real icon, canonical link, theme colour and a `404.html`.
 
-Saves from earlier versions keep working: no existing key changed. Full list: [CHANGELOG.md](CHANGELOG.md).
+</details>
 
 ## How to play
 
@@ -103,7 +118,7 @@ Saves from earlier versions keep working: no existing key changed. Full list: [C
 | Reset level | `R` |
 | Pause / resume | `P` or `Esc` |
 | Music / effects / language | `M` / `X` / `L` |
-| Orbit / zoom | Drag (mouse or one finger) / mouse wheel or pinch |
+| Orbit / zoom | Drag (mouse or two fingers) / mouse wheel or pinch |
 
 - **Language:** Turkish or English (`L` or the **EN** toggle switches; follows browser by default).
 - **Persistence:** Progress is saved in `localStorage` under `arena.pamukkale.save`, settings under `arena.pamukkale.settings`, and best results under `arena.pamukkale.best`.
@@ -118,7 +133,7 @@ Saves from earlier versions keep working: no existing key changed. Full list: [C
 | `?sim=N` | Start the first level with N seconds of water already fast-forwarded |
 | `?low` | Shadows off, fewer particles, pixel ratio 1 |
 | `?lang=en` | English start language |
-| `?noassets` | Accepted for the arena convention; the game has no asset files anyway |
+| `?noassets` | Skips `assets/3d/` 3D textures and sky backdrop and renders the procedural 3D meshes instead |
 
 `window.pamukkaleSim(seconds)` fast-forwards the simulation without rendering and returns the live state.
 
@@ -170,7 +185,7 @@ Then open <http://localhost:8000/>. Quick check of the page, one play-through of
 
 ## Made with Claude Code
 
-Built by **Claude Haiku 5.5** with Claude Code from one prompt: [prompts/pamukkale.md](prompts/pamukkale.md). Everything is generated in code, so there are no asset files and no credits to list; Three.js is loaded from a CDN under its MIT licence.
+Built by **Claude Haiku 5.5** with Claude Code from one prompt: [prompts/pamukkale.md](prompts/pamukkale.md). The terrain, water, and audio are generated in code, with optional chibi/prop sprite sheets under `assets/3d/` (see [CREDITS.md](CREDITS.md)); Three.js is loaded from a CDN under its MIT licence.
 
 <details>
 <summary><b>Technical notes</b></summary>

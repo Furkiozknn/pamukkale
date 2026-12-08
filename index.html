@@ -13,14 +13,14 @@
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:description" content="Pamukkale travertenlerinde 3D su akışı bulmacası: taş, set ve ayırıcılarla kaynak suyunu havuzlara ulaştır. 23 seviye, günlük meydan okuma, tarayıcıda ücretsiz. · A 3D water-flow puzzle on the white travertine terraces of Pamukkale: guide the spring into the pools with stones, dams and splitters across 23 levels. Plays free in the browser.">
 <meta property="og:url" content="https://furkiozknn.github.io/pamukkale/">
-<meta property="og:image" content="https://furkiozknn.github.io/pamukkale/docs/card.jpg">
+<meta property="og:image" content="https://furkiozknn.github.io/pamukkale/docs/card-3d.jpg">
 <meta property="og:image:width" content="960">
 <meta property="og:image:height" content="540">
 <meta property="og:image:alt" content="Pamukkale: beyaz travertenlerde turkuaz havuzlar ve su akışı bulmacası">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Pamukkale · Traverten Su Bulmacası">
 <meta name="twitter:description" content="Pamukkale travertenlerinde 3D su akışı bulmacası: taş, set ve ayırıcılarla kaynak suyunu havuzlara ulaştır. 23 seviye, günlük meydan okuma, tarayıcıda ücretsiz.">
-<meta name="twitter:image" content="https://furkiozknn.github.io/pamukkale/docs/card.jpg">
+<meta name="twitter:image" content="https://furkiozknn.github.io/pamukkale/docs/card-3d.jpg">
 <meta name="theme-color" content="#1199A4">
 <link rel="canonical" href="https://furkiozknn.github.io/pamukkale/">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FAF8F3'/%3E%3Cpath d='M8 44c6-4 12-4 18 0s12 4 18 0 8-3 12-1v10H8z' fill='%231199A4'/%3E%3Cpath d='M32 9s-10 11-10 19a10 10 0 0 0 20 0C42 20 32 9 32 9z' fill='%2308666E'/%3E%3Ccircle cx='29' cy='24' r='2.4' fill='%23fff' opacity='.75'/%3E%3C/svg%3E">
@@ -633,8 +633,19 @@
     return api;
   })();
 
+  function syncFbLang() {
+    if (!fbEl) return;
+    var btns = fbEl.querySelectorAll('button');
+    if (!btns.length) return;
+    var sp = fbEl.querySelector('span');
+    if (sp) sp.textContent = t('fbAsk');
+    fbEl.setAttribute('aria-label', t('fbAsk'));
+    if (btns[0]) { btns[0].setAttribute('aria-label', t('like')); btns[0].setAttribute('title', t('like')); }
+    if (btns[1]) { btns[1].setAttribute('aria-label', t('dislike')); btns[1].setAttribute('title', t('dislike')); }
+    if (btns[2]) { btns[2].setAttribute('aria-label', t('close')); btns[2].setAttribute('title', t('close')); }
+  }
   root.Arena = {
-    version: VERSION, quiet: quiet, game: gameId, games: GAMES.slice(), lang: function (l) { if (l) lang = l === 'tr' ? 'tr' : 'en'; return lang; },
+    version: VERSION, quiet: quiet, game: gameId, games: GAMES.slice(), lang: function (l) { if (l) { lang = l === 'tr' ? 'tr' : 'en'; syncFbLang(); } return lang; },
     perf: perf, hint: hint, toast: toast, endCard: endCard, daily: daily, share: share, shareCard: shareCard,
     profile: profile, award: award, settings: settings, openSettings: openSettings, mountSettingsButton: mountSettingsButton,
     track: track, complete: complete, portal: portal,
@@ -744,7 +755,7 @@ const VERSION = '2.0.1';
 const Q = new URLSearchParams(location.search);
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { if (!Q.has('auto') && !Q.has('nosave') && !Q.has('capture')) localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } },
+  set(k, v) { try { if (!Q.has('auto') && !Q.has('nosave') && !Q.has('demo') && !Q.has('capture')) localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } },
 };
 
 /* ---------- test: deterministic capture (must run before the game module) ---------- */
@@ -782,6 +793,8 @@ const kalite = (() => {
     const gl = document.createElement('canvas').getContext('webgl2');
     const ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
     const name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
+    const lc = gl && gl.getExtension('WEBGL_lose_context');
+    if (lc) lc.loseContext();
     if (/Intel|UHD|Iris|Mali|Adreno [1-5]|PowerVR|SwiftShader|llvmpipe/i.test(name)) tier = 'orta';
     if (/SwiftShader|llvmpipe/i.test(name) || (navigator.deviceMemory && navigator.deviceMemory <= 2)) tier = 'dusuk';
   } catch (e) { }
@@ -932,7 +945,7 @@ const EASE = {
 const his = (() => {
   const tweens = new Set();
   let stopT = 0, olcek = 1, travma = 0;
-  const reduce = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || (window.Arena && Arena.settings && Arena.settings.motion === false); } catch (e) { return false; } };
+  const reduce = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || !!(window.Arena && Arena.settings && (Arena.settings.reducedMotion || Arena.settings.motion === false)); } catch (e) { return false; } };
   const api = {
     EASE,
     tween(obj, hedef, sure = 0.3, ease = 'outCubic') {
@@ -1101,9 +1114,11 @@ h3{font-size:18px}
 .footer a{color:inherit;font-weight:800;text-decoration:none}
 .footer a:hover{color:var(--accent);text-decoration:underline}
 .footer a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.lang-seg,.quality-seg{display:flex;gap:6px;justify-content:center}
-.lang-seg button,.quality-seg button{min-width:76px;background:var(--paper);border:1.5px solid var(--card-border);border-radius:12px;padding:0 12px;font-weight:800;color:var(--ink);transition:all .14s ease}
-.lang-seg button[aria-pressed="true"],.quality-seg button[aria-pressed="true"]{background:var(--accent);color:#FFFFFF;border-color:var(--accent-deep);box-shadow:0 3px 10px rgba(17,153,164,.35)}
+.lang-seg,.quality-seg,.theme-seg{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.lang-seg button,.quality-seg button,.theme-seg button{min-width:76px;background:var(--paper);border:1.5px solid var(--card-border);border-radius:12px;padding:0 12px;font-weight:800;color:var(--ink);transition:all .14s ease}
+.theme-seg{justify-content:flex-end}
+.theme-seg button{min-width:60px;padding:0 10px;font-size:13px}
+.lang-seg button[aria-pressed="true"],.quality-seg button[aria-pressed="true"],.theme-seg button[aria-pressed="true"]{background:var(--accent);color:#FFFFFF;border-color:var(--accent-deep);box-shadow:0 3px 10px rgba(17,153,164,.35)}
 .set-row{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;text-align:left;padding:12px 0;border-bottom:1px solid var(--card-border)}
 .set-row:last-child{border-bottom:0}
 .set-row label,.set-row .lbl{font-weight:700;color:var(--ink);font-size:15px}
@@ -1164,7 +1179,8 @@ h3{font-size:18px}
 .tut-skip:hover{color:var(--ink);background:var(--accent-bg)}
 .tut-content{display:flex;align-items:flex-start;gap:12px}
 .tut-ico-wrap{width:36px;height:36px;border-radius:50%;background:var(--accent-bg);color:var(--accent-deep);display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 2px 8px var(--accent-glow)}
-:root:not([data-theme="light"]) .tut-ico-wrap,:root[data-theme="dark"] .tut-ico-wrap{color:var(--accent-light)}
+:root[data-theme="dark"] .tut-ico-wrap{color:var(--accent-light)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tut-ico-wrap{color:var(--accent-light)}}
 .tut-ico-wrap svg{width:20px;height:20px;fill:currentColor}
 .tut-ico-wrap svg.s{stroke:currentColor;fill:none}
 .tut-text{flex:1;min-width:0;text-align:left}
@@ -1180,11 +1196,13 @@ h3{font-size:18px}
 #tray{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;display:flex;gap:10px;align-items:center;padding:8px 12px;z-index:10;max-width:calc(100% - 24px);border-radius:28px;background:var(--card-bg);border:1.5px solid var(--card-border);box-shadow:var(--shadow-lg),0 0 0 1px var(--glass-highlight) inset;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 .tray-tools{display:flex;gap:8px;align-items:center}
 .tool{position:relative;min-width:68px;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:14px;border:1.5px solid var(--card-border);background:var(--paper);color:var(--ink);font-family:var(--font-ui);font-size:12px;font-weight:800;padding:0 6px;transition:transform .12s ease,border-color .12s ease,box-shadow .12s ease,background .12s ease}
-:root:not([data-theme="light"]) .tool,:root[data-theme="dark"] .tool{background:rgba(255,255,255,.06);border-color:rgba(184,214,217,.14)}
+:root[data-theme="dark"] .tool{background:rgba(255,255,255,.06);border-color:rgba(184,214,217,.14)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tool{background:rgba(255,255,255,.06);border-color:rgba(184,214,217,.14)}}
 .tool:hover:not(:disabled){transform:translateY(-2px);border-color:var(--accent);box-shadow:var(--shadow-sm)}
 .tool:active:not(:disabled){transform:translateY(0)}
 .tool.sel{background:linear-gradient(180deg,var(--paper) 0%,var(--accent-bg) 100%);border-color:var(--accent);color:var(--accent-deep);box-shadow:0 0 0 2px var(--accent),0 6px 16px -2px rgba(17,153,164,.35)}
-:root:not([data-theme="light"]) .tool.sel,:root[data-theme="dark"] .tool.sel{background:#0C4D54;border-color:var(--accent);color:#EEF7F7}
+:root[data-theme="dark"] .tool.sel{background:#0C4D54;border-color:var(--accent);color:#EEF7F7}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tool.sel{background:#0C4D54;border-color:var(--accent);color:#EEF7F7}}
 .tool .tool-ico{width:22px;height:22px;flex:none}
 .tool .n{position:absolute;top:3px;left:6px;font-size:10px;font-weight:800;color:var(--ink-muted);line-height:1}
 .tool .c{position:absolute;top:3px;right:5px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--ink);color:#FFFFFF;font-size:11px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 2px 4px rgba(0,0,0,.2)}
@@ -1198,23 +1216,26 @@ h3{font-size:18px}
 .act.run.running{background:linear-gradient(135deg,var(--gold) 0%,var(--gold-deep) 100%);box-shadow:0 6px 20px -2px rgba(217,142,28,.45)}
 .act small{font-size:10px;font-weight:800}
 
-/* Toasts */
-#toasts{position:fixed;top:74px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:12;pointer-events:none;width:min(440px,calc(100% - 24px))}
+/* Toasts (bottom above tray so they never cover hint-bar or tutorial-card) */
+#toasts{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column-reverse;align-items:center;gap:8px;z-index:12;pointer-events:none;width:min(440px,calc(100% - 24px))}
+#tray:not(.hidden) ~ .arena-toast{bottom:calc(96px + env(safe-area-inset-bottom))}
 .toast{padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;background:var(--card-bg);border:1.5px solid var(--card-border);box-shadow:var(--shadow-md),0 0 0 1px var(--glass-highlight) inset;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:tin .22s cubic-bezier(0.16,1,0.3,1);color:var(--ink)}
 .toast.good{border-color:var(--accent);background:linear-gradient(90deg,var(--accent-bg) 0%,var(--card-bg) 100%);color:var(--accent-deep)}
 .toast.bad{border-color:var(--danger);background:linear-gradient(90deg,var(--danger-bg) 0%,var(--card-bg) 100%);color:var(--danger)}
-@keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* Area Map */
 .areas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px;text-align:left}
 .area{border-radius:20px;border:1.5px solid var(--card-border);padding:16px;background:var(--paper);box-shadow:var(--shadow-sm)}
-:root:not([data-theme="light"]) .area,:root[data-theme="dark"] .area{background:rgba(255,255,255,.05)}
+:root[data-theme="dark"] .area{background:rgba(255,255,255,.05)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .area{background:rgba(255,255,255,.05)}}
 .area-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .area h3{margin:0;font-size:16px;font-weight:800;color:var(--ink)}
 .area-star-badge{font-size:12px;font-weight:800;color:var(--gold-deep);background:var(--gold-soft);padding:3px 8px;border-radius:999px}
 .area .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .lvl{min-height:54px;border-radius:14px;border:1.5px solid var(--card-border);background:var(--card-bg);color:var(--ink);font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 2px;transition:all .14s ease}
-:root:not([data-theme="light"]) .lvl,:root[data-theme="dark"] .lvl{background:rgba(255,255,255,.07)}
+:root[data-theme="dark"] .lvl{background:rgba(255,255,255,.07)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .lvl{background:rgba(255,255,255,.07)}}
 .lvl-num{font-size:15px;line-height:1}
 .lvl-stars{display:flex;gap:1px;font-size:10px;margin-top:3px;color:var(--star-off);line-height:1}
 .lvl-stars .m-star.on{color:var(--gold)}
@@ -1239,12 +1260,12 @@ h3{font-size:18px}
 .ending h2{color:#2A1721}
 #debug{position:fixed;left:8px;top:74px;z-index:30;font:12px/1.5 Consolas,monospace;background:rgba(0,0,0,.7);color:#D7FFFA;padding:8px 10px;border-radius:8px;max-width:min(520px,calc(100% - 16px));white-space:pre-wrap;pointer-events:none}
 #debug.err{color:#FFB3A6}
-#loading{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--ink);letter-spacing:1px;z-index:19}
+#loading{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--ink);letter-spacing:1px;z-index:25}
 
 /* Responsive */
 @media (max-width:760px){
   .brand-pill .brand-text{display:none}
-  .stat-item.hide-s{display:none}
+  .stat-item.hide-s:not(#hud-time-wrap){display:none}
   .areas{grid-template-columns:1fr}
 }
 @media (max-width:540px){
@@ -1252,11 +1273,14 @@ h3{font-size:18px}
   .brand-pill{height:46px;padding:0 8px}
   .brand-pill .logo-sm{width:30px;height:30px}
   .stats-pill{height:46px;padding:0 10px;gap:10px;font-size:12px}
+  #hud-time-wrap{display:none}
   .actions-pill{height:46px;padding:0 4px}
-  .icon-btn{width:40px;height:40px}
+  .icon-btn{width:44px;height:44px}
   .lvl-name{display:none}
   #hint-bar{top:60px;font-size:11px;padding:4px 12px}
   #tutorial-card{top:60px;padding:10px 12px;border-radius:16px}
+  #toasts{bottom:144px}
+  #tray:not(.hidden) ~ .arena-toast{bottom:calc(144px + env(safe-area-inset-bottom))}
   .tut-ico-wrap{width:30px;height:30px}
   .tut-ico-wrap svg{width:16px;height:16px}
   .tut-title{font-size:13px}
@@ -1276,7 +1300,10 @@ h3{font-size:18px}
 }
 /* narrow phones: two balanced rows: level & pools on row 1, stars & par on row 2 */
 @media (max-width:430px){
-  .stats-pill{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;align-content:center;justify-content:center;column-gap:10px;row-gap:2px}
+  #hud{gap:4px}
+  .brand-pill{padding:0 6px}
+  .actions-pill{padding:0 2px;gap:2px}
+  .stats-pill{height:auto;min-height:46px;padding:4px 8px 8px;display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;align-content:center;justify-content:center;column-gap:8px;row-gap:2px}
   #hud-level-wrap{grid-column:1;grid-row:1;align-self:center}
   #hud-stars{grid-column:1;grid-row:2;justify-content:center}
   #hud-pools-wrap{grid-column:2;grid-row:1;align-self:center}
@@ -1284,21 +1311,24 @@ h3{font-size:18px}
   .stats-pill .stars svg{width:13px;height:13px}
   #hud-par-wrap small{font-size:9px}
   #hud-par-wrap .stat-val{font-size:12px}
+  #hint-bar,#tutorial-card{top:68px}
 }
 @media (max-height:520px) and (orientation:landscape){
   #hud{top:6px}
-  .brand-pill,.stats-pill,.actions-pill{height:40px}
-  .icon-btn{width:36px;height:36px}
+  .brand-pill,.stats-pill,.actions-pill{height:44px}
+  .icon-btn{width:44px;height:44px}
   #tray{bottom:6px;padding:4px 8px;gap:6px}
-  .tool{height:40px;min-width:52px}
-  .act{height:40px}
+  .tool{height:44px;min-width:52px}
+  .act{height:44px}
   .act.run{min-width:90px}
+  #toasts{bottom:78px}
+  #tray:not(.hidden) ~ .arena-toast{bottom:calc(78px + env(safe-area-inset-bottom))}
   .overlay{padding:8px}
   .card{padding:12px 18px}
   .logo{width:46px;height:46px}
   h1{font-size:26px}
   #hint-bar{display:none}
-  #tutorial-card{top:46px;padding:8px 12px;border-radius:14px}
+  #tutorial-card{top:54px;padding:8px 12px;border-radius:14px}
   .tut-desc{display:none}
   .tut-action-row{margin-top:4px}
   /* Yazı denetimi (2026-11): 'PAMUKKALE' hapı taşıyordu; alttaki 'Geri al', 'Hızlı ileri' iki satıra kırılıyordu */
@@ -1475,7 +1505,7 @@ h3{font-size:18px}
   </div>
 </nav>
 
-<section id="ov-title" class="overlay">
+<section id="ov-title" class="overlay hidden">
   <div class="card">
     <div class="logo3d" aria-hidden="true"><img class="t3" src="assets/3d/ui-turist.webp" alt="" draggable="false"><img class="t3 b" src="assets/3d/ui-bekci-el.webp" alt="" draggable="false"></div>
     <h1>PAMUKKALE</h1>
@@ -1490,6 +1520,7 @@ h3{font-size:18px}
       <button class="btn" id="btn-news"><span data-i18n="news">Yenilikler</span><small class="ver-chip" id="ver-chip"></small></button>
     </div>
     <div class="best" id="best-line"></div>
+    <div class="best" id="stats-line" style="margin-top:6px;font-size:12px;font-weight:600"></div>
     <div class="row"><button class="btn small" id="btn-lang-title">TR / EN</button></div>
   </div>
   <div class="footer"><a href="https://github.com/Furkiozknn" target="_blank" rel="noopener">Claude Game Arena</a> · built by Claude Haiku 5.5</div>
@@ -1517,6 +1548,8 @@ h3{font-size:18px}
         <div class="lang-seg" style="grid-column:2"><button id="seg-tr" aria-pressed="false">TR</button><button id="seg-en" aria-pressed="false">EN</button></div></div>
       <div class="set-row"><span class="lbl" data-i18n="quality">Kalite</span>
         <div class="quality-seg" style="grid-column:2"><button id="q-low" aria-pressed="false" data-i18n="low">Düşük</button><button id="q-high" aria-pressed="false" data-i18n="high">Yüksek</button></div></div>
+      <div class="set-row"><span class="lbl" data-i18n="theme">Tema</span>
+        <div class="theme-seg" style="grid-column:2"><button id="th-auto" aria-pressed="false" data-i18n="themeAuto">Sistem</button><button id="th-light" aria-pressed="false" data-i18n="themeLight">Aydınlık</button><button id="th-dark" aria-pressed="false" data-i18n="themeDark">Karanlık</button></div></div>
       <div class="set-row"><span class="lbl" data-i18n="fullscreen">Tam ekran</span>
         <button class="toggle" id="btn-full" aria-pressed="false">—</button></div>
       <div class="set-row"><span class="lbl" data-i18n="a11y">Erişilebilirlik</span>
@@ -1781,6 +1814,7 @@ window.__three = true; if (window.__glClear) window.__glClear();
 // ---------- constants and flags ----------
 const Q = new URLSearchParams(location.search);
 const FLAGS = { auto: Q.has('auto'), debug: Q.has('debug'), low: Q.has('low'), noassets: Q.has('noassets') };
+const QUIET = FLAGS.auto || Q.has('nosave') || Q.has('demo') || !!(window.Arena && Arena.quiet);
 const TICK = 0.05;   // one simulation tick = 0.05 s of game time (20 ticks per second)
 const HU = 0.22;     // world height of one height unit
 const K = 4;         // fine mesh vertices per cell
@@ -1788,7 +1822,7 @@ const LEVEL_COUNT = LEVELS.length;
 const SAVE_KEY = 'arena.pamukkale.save', SET_KEY = 'arena.pamukkale.settings', BEST_KEY = 'arena.pamukkale.best', TUTORIAL_KEY = 'arena.pamukkale.tutorial.v1';
 const GAME_URL = 'https://github.com/Furkiozknn';
 const HUB_URL = 'https://furkiozknn.github.io/';
-const VERSION = '2.1', VERSION_DATE = { tr: 'Kasım 2026', en: 'November 2026' };
+const VERSION = '2.3', VERSION_DATE = { tr: 'Aralık 2026', en: 'December 2026' };
 const REC_KEY = 'arena.pamukkale.records', SEEN_KEY = 'arena.pamukkale.seenver';
 const errors = [];
 window.addEventListener('error', e => errors.push(String(e.message || e)));
@@ -1799,17 +1833,26 @@ function readJSON(key, fallback) {
   try { const v = localStorage.getItem(key); return Object.assign({}, fallback, v ? JSON.parse(v) : {}); }
   catch (e) { return Object.assign({}, fallback); }
 }
-function writeJSON(key, obj) { try { localStorage.setItem(key, JSON.stringify(obj)); } catch (e) { /* private mode */ } }
+function writeJSON(key, obj) { if (QUIET) return; try { localStorage.setItem(key, JSON.stringify(obj)); } catch (e) { /* private mode */ } }
 
 const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
 /** arena-kit "reduce motion": no water shimmer, no drifting caustics or clouds, no automatic camera orbit. Read live every frame (visual layer only, the water automaton never reads it). */
 const calm = () => !!(window.Arena && Arena.settings && Arena.settings.reducedMotion);
-const settings = readJSON(SET_KEY, { master: 0.8, music: 0.6, sfx: 0.8, lang: /^tr/i.test(navigator.language || '') ? 'tr' : 'en', quality: coarse ? 'low' : 'high', musicOn: true, sfxOn: true });
+const settings = readJSON(SET_KEY, { master: 0.8, music: 0.6, sfx: 0.8, lang: /^tr/i.test(navigator.language || '') ? 'tr' : 'en', quality: coarse ? 'low' : 'high', theme: 'auto', musicOn: true, sfxOn: true });
 if (Q.get('lang') === 'en' || Q.get('lang') === 'tr') settings.lang = Q.get('lang');
+function applyTheme() {
+  if (settings.theme === 'light' || settings.theme === 'dark') document.documentElement.dataset.theme = settings.theme;
+  else delete document.documentElement.dataset.theme;
+}
+applyTheme();
 const progress = readJSON(SAVE_KEY, { unlocked: 1, stars: {}, last: 0 });
 const best = readJSON(BEST_KEY, { stars: 0, done: 0 });
 const records = readJSON(REC_KEY, {});   // v2.1: seviye -> kazanılan en az araç sayısı (yerel rekor)
 const seenVer = readJSON(SEEN_KEY, { v: '' });
+// v2.3: ömür boyu istatistik + üst üste 3★ serisi (yalnız kayıt/yazı katmanı; simülasyon okumaz)
+const STATS_KEY = 'arena.pamukkale.stats';
+const stats = readJSON(STATS_KEY, { wins: 0, fails: 0, pools: 0, water: 0, combo: 0, bestCombo: 0 });
+for (const k in stats) { const v = Number(stats[k]); stats[k] = (v >= 0 && isFinite(v)) ? v : 0; }   // bozuk kayıt: sayıya sıfırla
 let quality = FLAGS.low ? 'low' : settings.quality;
 
 // ---------- text (TR default, EN toggle) ----------
@@ -1821,6 +1864,7 @@ const S = {
     restart: 'Baştan', mainMenu: 'Ana menü', next: 'Sonraki seviye', ending: 'Sonuç', retry: 'Tekrar dene', undo: 'Geri al',
     reset: 'Sıfırla', start: 'Suyu başlat', stop: 'Suyu durdur', fast: 'Hızlı ileri', master: 'Ana ses', music: 'Müzik',
     sfx: 'Efektler', language: 'Dil', quality: 'Kalite', low: 'Düşük', high: 'Yüksek', fullscreen: 'Tam ekran',
+    theme: 'Tema', themeAuto: 'Sistem', themeLight: 'Aydınlık', themeDark: 'Karanlık',
     pools: 'Havuz', water: 'Su', timeLeft: 'Süre', secShort: 'sn', levelWord: 'Seviye', pause: 'Duraklat', toolStone: 'Taş', toolDam: 'Set', toolSplit: 'Ayırıcı',
     parLabel: 'Araç:', parWord: 'Hedef', tools: 'Araç',
     done: 'Seviye tamamlandı', failed: 'Süre doldu', poolsFilled: 'Dolu havuz', waterUsed: 'Kullanılan su',
@@ -1835,6 +1879,7 @@ const S = {
     toastReset: 'Seviye sıfırlandı', toastPoolFull: 'Bir havuz doldu', toastTimeUp: 'Süre doldu. R ile tekrar dene.',
     toastLocked: 'Önce önceki seviyeyi tamamla', toastCalcium: 'Kalsiyum yeni bir kenar ördü', toastNoPlace: 'Burada araç yerleşmez',
     hint: '1-3 araç seç · tıkla yerleştir · sağ tık sil · Space su', tipKeys: 'P duraklat · M müzik · X efekt · L dil',
+    hintTouch: 'Dokunmatik: 1 parmak yerleştir · uzun bas sil · 2 parmak döndür ve yakınlaştır',
     lockedTag: 'kilitli', onOff: ['açık', 'kapalı'],
     toastGateOpen: 'Kapak açıldı', toastGateClosed: 'Kapak kapandı', toastGateCell: 'Kapağa araç konmaz',
     gateTutorial: 'Yeni: savak kapağı. Kapağa tıkla (ya da G): su akarken bile açılır, kapanır. Önce soldaki havuz dolsun, sonra kapağı aç.',
@@ -1845,14 +1890,18 @@ const S = {
     awFirst: 'İlk havuzlar doldu', awPerfect: 'Üç yıldızlı seviye', awAll: '23 seviyenin hepsi',
     news: 'Yenilikler', newsSub: 'Sürüm {v} · {d}', another2: 'Diğer oyunlar',
     newsItems: [
-      ['Seviye rekoru', 'Her seviyede en az araçla kazandığın sonuç kaydedilir. Sonuç ekranında rekorunu görür, kırdığında bildirim alırsın.'],
-      ['Daha coşkulu zafer', 'Seviyeyi bitirince havuzlardan su parçacıkları fışkırır, telefonda kısa bir titreşim gelir. Hareketi azalt ayarı açıksa sakin kalır.'],
-      ['Yenilikler penceresi ve sürüm etiketi', 'Ana menüdeki Yenilikler düğmesinden bu listeye ulaşırsın; sürüm bilgisi menünün altında yazar.'],
-      ['Sayfa düzeltmeleri', 'Paylaşım kartı, simge, açıklama metni ve bulunamayan sayfa için 404 sayfası düzeltildi; menüden diğer oyunlara geçilebilir.']
+      ['Aydınlık / Karanlık tema seçici', 'Ayarlar ekranından Sistem, Aydınlık ya da Karanlık tema seçilebilir; aydınlık moddaki araç ve kart renkleri düzeltildi.'],
+      ['Seviye 1 öğretici ve mobil düzen', 'Öğretici artık 3 yıldızlı set çözümünü gösterir; bildirimler öğreticiyi örtmez ve dar telefonlarda üst çubuk rahatça sığar.'],
+      ['Ses, gölge ve kararlılık düzeltmeleri', 'Sekme gizliyken kuş sesleri birikmez, Düşük → Yüksek kalite geçişinde gölgeler açılır ve test bayrakları kaydına dokunmaz.'],
+      ['Hedef, seri ve hızlı tekrar', 'Seviye başında 3 yıldız hedefi gösterilir; üst üste 3★ serin ve toplam istatistiklerin kaydedilir; sonuç ekranında R ile tekrar, N ile sonraki seviye.']
     ],
     recLine: 'Rekor: {n} araç', recNew: 'Yeni rekor: {n} araç (önceki {p})', recTitle: 'rekor {n} araç',
+    toastGoal: 'Hedef: ★★★ için en çok {p} araç', toastGoalRec: 'Hedef: ★★★ için en çok {p} araç · rekorun {r}',
+    comboLine: '3★ serisi: {n}', comboNew: 'Yeni en iyi 3★ serisi: {n}',
+    statsLine: '{w} zafer · {p} havuz · {l} L su · en iyi 3★ serisi {c}',
+    retryTip: 'Tekrar dene (R)', nextTip: 'Sonraki seviye (N)',
     tutSkip: 'Geç', tutGotIt: 'Anladım',
-    tutStep1Title: '1. Taş Yerleştir', tutStep1Desc: 'Parlayan noktaya bir taş koy: su havuza oradan döner.',
+    tutStep1Title: '1. Set Yerleştir', tutStep1Desc: 'Set aracını seçip parlayan noktaya koy: su taşmadan havuza dolar.',
     tutStep2Title: '2. Suyu Başlat', tutStep2Desc: 'Akışı başlatmak için "Suyu başlat" düğmesine bas.',
     tutStep3Title: '3. Kalsiyumu İzle', tutStep3Desc: 'Durgun su havuz kenarında beyaz kalsiyum seti örer.',
     tutStep3DoneDesc: 'Harika! Kalsiyum seti oluştu ve suyu havuzda tuttu.',
@@ -1865,6 +1914,7 @@ const S = {
     restart: 'Restart', mainMenu: 'Main menu', next: 'Next level', ending: 'Ending', retry: 'Try again', undo: 'Undo',
     reset: 'Reset', start: 'Start water', stop: 'Stop water', fast: 'Fast forward', master: 'Master', music: 'Music',
     sfx: 'Effects', language: 'Language', quality: 'Quality', low: 'Low', high: 'High', fullscreen: 'Fullscreen',
+    theme: 'Theme', themeAuto: 'System', themeLight: 'Light', themeDark: 'Dark',
     pools: 'Pools', water: 'Water', timeLeft: 'Time', secShort: 's', levelWord: 'Level', pause: 'Pause', toolStone: 'Stone', toolDam: 'Dam', toolSplit: 'Splitter',
     parLabel: 'Tools:', parWord: 'Par', tools: 'Tools',
     done: 'Level complete', failed: 'Out of time', poolsFilled: 'Pools filled', waterUsed: 'Water used',
@@ -1879,6 +1929,7 @@ const S = {
     toastReset: 'Level reset', toastPoolFull: 'A pool is full', toastTimeUp: 'Time is up. Press R to try again.',
     toastLocked: 'Finish the previous level first', toastCalcium: 'Calcium built a new rim', toastNoPlace: 'Nothing can go here',
     hint: '1-3 pick a tool · click to place · right-click to remove · Space water', tipKeys: 'P pause · M music · X effects · L language',
+    hintTouch: 'Touch: 1 finger places · long-press removes · 2 fingers orbit and zoom',
     lockedTag: 'locked', onOff: ['on', 'off'],
     toastGateOpen: 'Gate opened', toastGateClosed: 'Gate closed', toastGateCell: 'Tools cannot go on a gate',
     gateTutorial: 'New: the sluice gate. Click it (or press G) to open or close it, even while the water runs. Let the left pool fill first, then open the gate.',
@@ -1889,14 +1940,18 @@ const S = {
     awFirst: 'First pools filled', awPerfect: 'A three-star level', awAll: 'All 23 levels',
     news: "What's new", newsSub: 'Version {v} · {d}', another2: 'More games',
     newsItems: [
-      ['Level records', 'The fewest tools you won each level with are saved. The result screen shows your record and tells you when you beat it.'],
-      ['A livelier win', 'Finishing a level sends water sparkles out of the pools, with a short buzz on phones. It stays calm when Reduce motion is on.'],
-      ["What's new window and version tag", 'Open this list from the main menu; the version is shown at the bottom of the menu.'],
-      ['Page fixes', 'Share card, icon, description and a 404 page for missing addresses were fixed; the menu links to the other games.']
+      ['Light / Dark theme switcher', 'Pick System, Light or Dark theme in Settings; tool and card styling in light mode was fixed.'],
+      ['Level 1 tutorial and phone layout', 'The tutorial now guides the 3-star dam solution; toasts no longer cover hints and the top bar fits better on narrow phones.'],
+      ['Audio, shadow and stability fixes', 'Birdsong no longer queues in background tabs, switching Low to High quality restores shadows, and test flags never overwrite saves.'],
+      ['Goal, streak and quick retry', 'The 3-star goal shows at level start; your 3★ streak and lifetime stats are saved; on the result screen press R to retry or N for the next level.']
     ],
     recLine: 'Record: {n} tools', recNew: 'New record: {n} tools (was {p})', recTitle: 'record {n} tools',
+    toastGoal: 'Goal: ★★★ with at most {p} tools', toastGoalRec: 'Goal: ★★★ with at most {p} tools · your record {r}',
+    comboLine: '3★ streak: {n}', comboNew: 'New best 3★ streak: {n}',
+    statsLine: '{w} wins · {p} pools · {l} L water · best 3★ streak {c}',
+    retryTip: 'Retry (R)', nextTip: 'Next level (N)',
     tutSkip: 'Skip', tutGotIt: 'Got it',
-    tutStep1Title: '1. Place a Stone', tutStep1Desc: 'Place a stone on the glowing spot: that turns the water into the pool.',
+    tutStep1Title: '1. Place a Dam', tutStep1Desc: 'Select the dam and place it on the glowing spot: water fills the pool without spilling.',
     tutStep2Title: '2. Start the Water', tutStep2Desc: 'Press "Start water" to release the spring flow.',
     tutStep3Title: '3. Observe Calcium', tutStep3Desc: 'Still water builds white travertine rims around the pool.',
     tutStep3DoneDesc: 'Great! Calcium rims have formed to hold the water.',
@@ -1911,7 +1966,7 @@ const LV = [
   ['İlk Kapak', 'First Gate'], ['Savak Sırası', 'Sluice Relay'], ['Kalsiyum Zamanı', 'Calcium Time']
 ];
 const HINTS = [
-  ['Bir taş koy, su havuza doğru dönsün.', 'Place one stone to turn the water toward the pool.'],
+  ['Bir set koy, su taşmadan havuza dolsun.', 'Place a dam to guide the water into the pool without spilling.'],
   ['Kıvrık yolu takip et, taşı doğru yere koy.', 'Follow the bend and place the stone where the water turns.'],
   ['İki havuz, iki ayrı yol.', 'Two pools, two separate routes.'],
   ['Set, suyu bekletip havuzu doldurur.', 'A dam holds water back until the pool fills.'],
@@ -1967,7 +2022,7 @@ const canvas = document.getElementById('c');
 canvas.style.touchAction = 'none';
 let glFail = false, renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
-catch (e) { glFail = true; renderer = window.__glStub(canvas); window.__glFatal('gl'); }
+catch (e) { glFail = true; renderer = window.__glStub(canvas); document.getElementById('ov-title').classList.remove('hidden'); window.__glFatal('gl'); }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality === 'low' ? 1 : 1.5));
 // arena-kit: dynamic pixel ratio for weak GPUs, capped by the game's own quality setting (re-attached in setQuality)
 const perfCap = () => Math.min(window.devicePixelRatio || 1, quality === 'low' ? 1 : 1.5);
@@ -2121,6 +2176,7 @@ sunMesh.position.set(7, 6.5, -20);   // above the right-hand hills, clear of the
 scene.add(sunMesh);
 
 // white travertine flanks beside the terraces, fading into the green land
+let flanks = null;
 {
   const S = 36, R = 19, EDGE = 9.5;   // grid size, half-extent, and where the terrace apron meets the land
   const fpos = new Float32Array((S + 1) * (S + 1) * 3), fcol = new Float32Array((S + 1) * (S + 1) * 3), fidx = [];
@@ -2144,7 +2200,7 @@ scene.add(sunMesh);
   fg.setAttribute('color', new THREE.BufferAttribute(fcol, 3));
   fg.setIndex(fidx);
   fg.computeVertexNormals();
-  const flanks = new THREE.Mesh(fg, new THREE.MeshLambertMaterial({ vertexColors: true }));
+  flanks = new THREE.Mesh(fg, new THREE.MeshLambertMaterial({ vertexColors: true }));
   flanks.receiveShadow = quality !== 'low';
   scene.add(flanks);
 }
@@ -2250,21 +2306,25 @@ spriteCanvas.width = spriteCanvas.height = 64;
   g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
 }
 const spriteTex = new THREE.CanvasTexture(spriteCanvas);
-const MAXP = quality === 'low' ? 120 : 240;
+const MAXP = 240;
+const activeMaxP = () => (quality === 'low' ? 120 : MAXP);
 const pPos = new Float32Array(MAXP * 3), pVel = new Float32Array(MAXP * 3), pLife = new Float32Array(MAXP);
 const pGeo = new THREE.BufferGeometry();
 pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
 const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ map: spriteTex, size: 0.22, color: 0xD9FBFB, transparent: true, opacity: 0.9, depthWrite: false, alphaTest: 0.01 }));
 particles.frustumCulled = false;
 scene.add(particles);
-let pNext = 0, spawnAcc = 0;
+let pNext = 0, spawnAcc = 0, pActive = 0, pDirty = false;
 for (let k = 0; k < MAXP; k++) pPos[k * 3 + 1] = -100;
 
 function spawnParticle(x, y, z, vx, vy, vz, life) {
-  const k = pNext; pNext = (pNext + 1) % MAXP;
+  const lim = activeMaxP();
+  const k = pNext % lim; pNext = (k + 1) % lim;
+  if (pLife[k] <= 0) pActive++;
   pPos[k * 3] = x; pPos[k * 3 + 1] = y; pPos[k * 3 + 2] = z;
   pVel[k * 3] = vx; pVel[k * 3 + 1] = vy; pVel[k * 3 + 2] = vz;
   pLife[k] = life;
+  pDirty = true;
 }
 
 // Terraces: every cell is a flat shelf; between two shelves sits a narrow rounded lip.
@@ -2285,21 +2345,20 @@ function rimStep(a, d, f) {
   }
   return a + d * q;
 }
-function cellFrac(n, u, v) {
+function samp(arr, n, u, v) {
   const gx = Math.min(Math.max(u - 0.5, 0), n - 1), gy = Math.min(Math.max(v - 0.5, 0), n - 1);
   const i = Math.min(Math.floor(gx), n - 2), j = Math.min(Math.floor(gy), n - 2);
-  return { i, j, fx: gx - i, fy: gy - j };
-}
-function samp(arr, n, u, v) {
-  const { i, j, fx, fy } = cellFrac(n, u, v);
-  const rowAt = r => rimStep(arr[r * n + i], arr[r * n + i + 1] - arr[r * n + i], fx);
-  const a0 = rowAt(j), a1 = rowAt(j + 1);
+  const fx = gx - i, fy = gy - j, r0 = j * n + i, r1 = r0 + n;
+  const a0 = rimStep(arr[r0], arr[r0 + 1] - arr[r0], fx);
+  const a1 = rimStep(arr[r1], arr[r1 + 1] - arr[r1], fx);
   return rimStep(a0, a1 - a0, fy);
 }
 // white drip ridges that hang along the lips (sine bumps, only where the shelves differ)
 function dripAt(arr, n, u, v) {
-  const { i, j, fx, fy } = cellFrac(n, u, v);
-  const dx = arr[j * n + i + 1] - arr[j * n + i], dy = arr[(j + 1) * n + i] - arr[j * n + i];
+  const gx = Math.min(Math.max(u - 0.5, 0), n - 1), gy = Math.min(Math.max(v - 0.5, 0), n - 1);
+  const i = Math.min(Math.floor(gx), n - 2), j = Math.min(Math.floor(gy), n - 2);
+  const fx = gx - i, fy = gy - j, r0 = j * n + i;
+  const dx = arr[r0 + 1] - arr[r0], dy = arr[r0 + n] - arr[r0];
   const ax = Math.min(1, Math.abs(dx) / 3), ay = Math.min(1, Math.abs(dy) / 3);
   return 0.22 * ax * 4 * fx * (1 - fx) * Math.sin(v * 11) + 0.22 * ay * 4 * fy * (1 - fy) * Math.sin(u * 11);
 }
@@ -2422,6 +2481,7 @@ function refreshTerrain() {
   board.terrainGeo.computeVertexNormals();
 }
 
+let shimmerRestored = true;
 function refreshWater() {
   if (!board || !G.st) return;
   const st = G.st, n = board.n, M = board.M;
@@ -2446,20 +2506,31 @@ function refreshWater() {
   pos.needsUpdate = true; col.needsUpdate = true;
   board.waterGeo.computeVertexNormals();
   board.waterBase.set(col.array);
+  shimmerRestored = true;
 }
 
 // soft shimmer: a slow, per-vertex brightness wave over the turquoise surface
 function shimmer(time) {
+  if (!board || !board.waterBase || !G.st || G.st.emitted <= 0) return;
   const still = calm();
-  if (!still) causticTex.offset.set(time * 0.035, time * 0.02);
-  if (!board || !board.waterBase) return;
+  if (still) {
+    if (!shimmerRestored) {
+      const col = board.waterGeo.attributes.color;
+      col.array.set(board.waterBase);
+      col.needsUpdate = true;
+      shimmerRestored = true;
+    }
+    return;
+  }
+  causticTex.offset.set(time * 0.035, time * 0.02);
   const col = board.waterGeo.attributes.color, base = board.waterBase, M = board.M, arr = col.array;
   for (let j = 0; j <= M; j++) for (let i = 0; i <= M; i++) {
     const k = (j * (M + 1) + i) * 3;
-    const f = still ? 1 : 1 + 0.07 * Math.sin(time * 1.6 + i * 0.5 + j * 0.37) * Math.cos(time * 0.9 - j * 0.45);
+    const f = 1 + 0.07 * Math.sin(time * 1.6 + i * 0.5 + j * 0.37) * Math.cos(time * 0.9 - j * 0.45);
     arr[k] = base[k] * f; arr[k + 1] = base[k + 1] * f; arr[k + 2] = base[k + 2] * f;
   }
   col.needsUpdate = true;
+  shimmerRestored = false;
 }
 
 const cellX = (i, n) => (i % n) + 0.5 - n / 2;
@@ -2610,7 +2681,7 @@ function flute(freq, when, dur) {  // soft breathy flute with vibrato
   o.start(when); lfo.start(when); o.stop(when + dur + 0.05); lfo.stop(when + dur + 0.05);
 }
 function scheduleMusic() {
-  if (!AU.ctx || !settings.musicOn) return;
+  if (!AU.ctx || AU.ctx.state !== 'running' || document.hidden || !settings.musicOn) return;
   const beat = 0.84; // about 72 beats per minute
   if (AU.nextBar < AU.ctx.currentTime) AU.nextBar = AU.ctx.currentTime + 0.1;
   while (AU.nextBar < AU.ctx.currentTime + 0.6) {
@@ -2625,7 +2696,7 @@ function scheduleMusic() {
   }
 }
 function maybeBird() {
-  if (!AU.ctx || !settings.musicOn || G.screen === 'pause') return;
+  if (!AU.ctx || AU.ctx.state !== 'running' || document.hidden || !settings.musicOn || G.screen === 'pause') return;
   if (Math.random() > 0.45) return;
   const when = AU.ctx.currentTime + 0.05, base = 2100 + Math.random() * 900;
   for (let k = 0; k < 3; k++) {
@@ -2734,8 +2805,10 @@ function showHintBar(tag, text, ms = 6500) {
 
 // ---------- interactive 3-step tutorial (Level 1) ----------
 const tut = { active: false, step: 1, calciumObserved: false };
+let tutDoneMem = null;
 
 function isTutorialDone() {
+  if (QUIET && tutDoneMem !== null) return tutDoneMem;
   try { return localStorage.getItem(TUTORIAL_KEY) === '1'; }
   catch (e) { return false; }
 }
@@ -2756,16 +2829,23 @@ function tutRingUpdate(now) {
 }
 
 function setTutorialDone() {
+  if (QUIET) { tutDoneMem = true; return; }
   try {
-    if (!FLAGS.auto && (!window.Arena || !Arena.quiet)) {
-      localStorage.setItem(TUTORIAL_KEY, '1');
-    }
+    localStorage.setItem(TUTORIAL_KEY, '1');
   } catch (e) {}
+}
+
+function maybeTouchHint() {
+  if (coarse && !QUIET && !tut.active && window.Arena && Arena.hint) {
+    Arena.hint('touch-controls', t('hintTouch'), { delay: 1200, ms: 6000 });
+  }
 }
 
 function clearTutPulses() {
   const ts = document.getElementById('tool-stone');
   if (ts) ts.classList.remove('tut-pulse');
+  const td = document.getElementById('tool-dam');
+  if (td) td.classList.remove('tut-pulse');
   const run = document.getElementById('btn-run');
   if (run) run.classList.remove('tut-pulse');
 }
@@ -2795,10 +2875,10 @@ function tutUpdateUI(calciumSeen) {
   if (tut.step === 1) {
     if (title) title.textContent = t('tutStep1Title');
     if (desc) desc.textContent = t('tutStep1Desc');
-    if (ico) ico.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="14" rx="8.5" ry="4.6"/><ellipse cx="11" cy="12" rx="4.5" ry="2.2" opacity=".5"/></svg>`;
+    if (ico) ico.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="9.5" width="19" height="6" rx="3"/></svg>`;
     if (actionRow) actionRow.classList.add('hidden');
-    const ts = document.getElementById('tool-stone');
-    if (ts) ts.classList.add('tut-pulse');
+    const td = document.getElementById('tool-dam');
+    if (td) td.classList.add('tut-pulse');
   } else if (tut.step === 2) {
     if (title) title.textContent = t('tutStep2Title');
     if (desc) desc.textContent = t('tutStep2Desc');
@@ -2824,6 +2904,7 @@ function startTutorial() {
   tut.active = true;
   tut.step = 1;
   tut.calciumObserved = false;
+  if (G.def && budget('dam') > 0) setTool('dam');
   const hb = document.getElementById('hint-bar');
   if (hb) hb.classList.add('hidden');
   tutUpdateUI();
@@ -2845,6 +2926,7 @@ function completeTutorial() {
     }, 250);
   }
   toast(t('tutCompleteToast'), 'good');
+  maybeTouchHint();
 }
 
 function skipTutorial() {
@@ -2855,6 +2937,7 @@ function skipTutorial() {
   if (card) card.classList.add('hidden');
   toast(t('tutSkipToast'), 'info');
   showHintBar(() => levelName(0), () => levelHint(0));
+  maybeTouchHint();
 }
 
 function stopTutorial(clearStorage = false) {
@@ -2863,8 +2946,17 @@ function stopTutorial(clearStorage = false) {
   const card = document.getElementById('tutorial-card');
   if (card) card.classList.add('hidden');
   if (clearStorage) {
-    try { localStorage.removeItem(TUTORIAL_KEY); } catch (e) {}
+    if (QUIET) tutDoneMem = false;
+    else try { localStorage.removeItem(TUTORIAL_KEY); } catch (e) {}
   }
+}
+
+// v2.3: seviye başında 3★ hedefi (par) ve varsa kişisel rekor; yalnız bildirim, puanlama değişmez
+function announceGoal() {
+  if (FLAGS.auto || !G.def) return;
+  const p = levelPar(G.def), r = G.daily ? undefined : records[G.idx];
+  if (!(p > 0)) return;
+  toast(r !== undefined ? tv('toastGoalRec', { p, r }) : tv('toastGoal', { p }), 'info');
 }
 
 function startLevel(i) {
@@ -2882,6 +2974,8 @@ function startLevel(i) {
       showHintBar(() => levelName(i), () => t('gateTutorial'), 14000);
       if (window.matchMedia && matchMedia('(max-height:520px) and (orientation:landscape)').matches) toast(t('gateTutorial'), 'info');
     } else showHintBar(() => levelName(i), () => levelHint(i));
+    announceGoal();
+    maybeTouchHint();
   }
 }
 
@@ -3026,7 +3120,26 @@ function finish(win) {
     if (stars === 3) arenaAward('perfect', 'awPerfect');
     if (LEVELS.every((d, k) => progress.stars[k] > 0)) arenaAward('all', 'awAll');
   }
+  noteStats(win, stars);
   showResult();
+}
+
+// v2.3: ömür boyu istatistik ve üst üste 3★ serisi. Kayıp seriyi bozmaz (yeniden deneme doğal); 3★'dan az kazanç seriyi sıfırlar.
+function noteStats(win, stars) {
+  G.combo = null;
+  if (FLAGS.auto || !G.st) return;
+  if (win) {
+    stats.wins++;
+    stats.pools += G.st.pools.length;
+    stats.water = Math.round((stats.water + G.st.emitted) * 10) / 10;
+    if (stars === 3) {
+      stats.combo++;
+      const isBest = stats.combo > stats.bestCombo;
+      if (isBest) stats.bestCombo = stats.combo;
+      G.combo = { n: stats.combo, isBest: isBest && stats.combo >= 2 };
+    } else stats.combo = 0;
+  } else stats.fails++;
+  writeJSON(STATS_KEY, stats);
 }
 
 // v2.1: yerel seviye rekoru (en az araçla kazanma) ve zafer efekti. Yalnız görsel/ses katmanı; su simülasyonu bunları okumaz.
@@ -3069,7 +3182,10 @@ function showResult() {
     `<div class="res-obj-item ${on ? 'on' : ''}"><div class="obj-badge">${on ? svg('check') : ''}</div><span class="obj-label">${a}</span><span class="obj-star">★</span></div>`
   ).join('');
   const recHtml = r.win && G.rec && !G.daily ? `<p class="rec-line${G.rec.isNew ? ' new' : ''}">${G.rec.isNew ? tv('recNew', { n: G.rec.n, p: G.rec.p }) : tv('recLine', { n: G.rec.n })}</p>` : '';
-  document.getElementById('res-list').innerHTML = `<div class="res-bento">${metricCards}</div><div class="res-objectives">${objCards}</div>${recHtml}`;
+  const comboHtml = r.win && G.combo && G.combo.n >= 2 ? `<p class="rec-line${G.combo.isBest ? ' new' : ''}">${tv(G.combo.isBest ? 'comboNew' : 'comboLine', { n: G.combo.n })}</p>` : '';
+  document.getElementById('res-list').innerHTML = `<div class="res-bento">${metricCards}</div><div class="res-objectives">${objCards}</div>${recHtml}${comboHtml}`;
+  document.getElementById('btn-retry').title = t('retryTip');
+  document.getElementById('btn-next').title = t('nextTip');
   const next = document.getElementById('btn-next');
   const last = G.idx === LEVEL_COUNT - 1;
   next.textContent = last ? t('ending') : t('next');
@@ -3136,6 +3252,8 @@ function renderTitle() {
   cont.classList.toggle('hidden', !started);
   const bl = document.getElementById('best-line');
   bl.textContent = best.stars > 0 ? `${t('best')}: ${best.stars}/${LEVEL_COUNT * 3} ★ · ${best.done}/${LEVEL_COUNT}` : '';
+  const sl = document.getElementById('stats-line');
+  if (sl) sl.textContent = stats.wins > 0 ? tv('statsLine', { w: stats.wins, p: stats.pools, l: Math.round(stats.water), c: stats.bestCombo }) : '';
   const d = dailyInfo();
   document.getElementById('btn-daily').classList.toggle('hidden', !d);
   if (d) document.getElementById('daily-info').textContent = tv(d.done ? 'dailyDone' : 'dailyInfo', { s: d.streak, b: d.best });
@@ -3154,6 +3272,7 @@ function startDaily() {
   loadLevel(d.idx);
   showScreen('play');
   showHintBar(() => t('daily'), () => (LEVELS[d.idx].gates ? t('gateTutorial') : levelHint(d.idx)), LEVELS[d.idx].gates ? 14000 : 6500);
+  announceGoal();
 }
 function totalStars() { let s = 0, n = 0; for (const k in progress.stars) { s += progress.stars[k]; if (progress.stars[k] > 0) n++; } return { s, n }; }
 function shareResult(ending) {
@@ -3211,6 +3330,10 @@ function syncSettingsUI() {
   document.getElementById('seg-en').setAttribute('aria-pressed', String(settings.lang === 'en'));
   document.getElementById('q-low').setAttribute('aria-pressed', String(settings.quality === 'low'));
   document.getElementById('q-high').setAttribute('aria-pressed', String(settings.quality === 'high'));
+  const th = settings.theme === 'light' || settings.theme === 'dark' ? settings.theme : 'auto';
+  document.getElementById('th-auto').setAttribute('aria-pressed', String(th === 'auto'));
+  document.getElementById('th-light').setAttribute('aria-pressed', String(th === 'light'));
+  document.getElementById('th-dark').setAttribute('aria-pressed', String(th === 'dark'));
   const fs = !!document.fullscreenElement;
   const bf = document.getElementById('btn-full');
   bf.textContent = fs ? t('onOff')[0] : t('onOff')[1];
@@ -3218,6 +3341,7 @@ function syncSettingsUI() {
   bf.setAttribute('aria-label', `${t('fullscreen')}: ${bf.textContent}`);
 }
 
+const hudCache = {};
 function applyI18n() {
   document.documentElement.lang = settings.lang; if (window.Arena) Arena.lang(settings.lang); // kit panel in the game's language
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
@@ -3227,6 +3351,7 @@ function applyI18n() {
   document.getElementById('btn-lang-title').textContent = settings.lang === 'tr' ? 'TR / EN' : 'EN / TR';
   document.getElementById('btn-sound').innerHTML = svg(settings.musicOn || settings.sfxOn ? 'sound' : 'mute');
   document.getElementById('btn-pause').innerHTML = svg(G.screen === 'play' ? 'pause' : 'play');
+  for (const k in hudCache) delete hudCache[k];
   renderHUD(); renderTray(); paintHintBar();
   if (tut.active) tutUpdateUI();
   renderTitle();
@@ -3247,45 +3372,82 @@ function renderHUD() {
   if (!G.st) return;
   const cnt = poolCounts();
   const areaIdx = G.def ? G.def.area : 0;
-  const ap = document.getElementById('hud-area-pill');
-  if (ap) ap.textContent = (G.daily ? t('daily') : AREA_NAMES[areaIdx][L()]).toLocaleUpperCase(settings.lang === 'tr' ? 'tr-TR' : 'en-US');
-  document.getElementById('hud-level').innerHTML = `<small>${t('levelWord')}</small>${G.idx + 1}/${LEVEL_COUNT}<span class="lvl-name"> · ${levelName(G.idx)}</span>`;
-  document.getElementById('hud-pools').textContent = `${cnt.filled}/${cnt.total}`;
+  const areaTxt = (G.daily ? t('daily') : AREA_NAMES[areaIdx][L()]).toLocaleUpperCase(settings.lang === 'tr' ? 'tr-TR' : 'en-US');
+  if (hudCache.area !== areaTxt) {
+    hudCache.area = areaTxt;
+    const ap = document.getElementById('hud-area-pill');
+    if (ap) ap.textContent = areaTxt;
+  }
+  const lvlKey = settings.lang + '|' + G.idx;
+  if (hudCache.lvl !== lvlKey) {
+    hudCache.lvl = lvlKey;
+    document.getElementById('hud-level').innerHTML = `<small>${t('levelWord')}</small>${G.idx + 1}/${LEVEL_COUNT}<span class="lvl-name"> · ${levelName(G.idx)}</span>`;
+  }
+  const poolsTxt = `${cnt.filled}/${cnt.total}`;
+  if (hudCache.pools !== poolsTxt) {
+    hudCache.pools = poolsTxt;
+    document.getElementById('hud-pools').textContent = poolsTxt;
+  }
   const used = totalUsed();
   const par = levelPar(G.def);
   const isOverPar = used > par;
-  const parEl = document.getElementById('hud-par');
-  if (parEl) {
-    parEl.innerHTML = `${used}/${par} <span class="par-star" aria-hidden="true">★</span>`;
+  const parKey = `${used}/${par}|${isOverPar}|${settings.lang}`;
+  if (hudCache.par !== parKey) {
+    hudCache.par = parKey;
+    const parEl = document.getElementById('hud-par');
+    if (parEl) parEl.innerHTML = `${used}/${par} <span class="par-star" aria-hidden="true">★</span>`;
+    const parWrap = document.getElementById('hud-par-wrap');
+    if (parWrap) {
+      parWrap.classList.toggle('exceeded', isOverPar);
+      parWrap.classList.toggle('flash-red', isOverPar);
+      parWrap.classList.toggle('over-par', isOverPar);
+      const parTitle = `${t('tools')}: ${used}/${par} ★`;
+      parWrap.setAttribute('aria-label', parTitle);
+      parWrap.setAttribute('title', parTitle);
+    }
   }
-  const parWrap = document.getElementById('hud-par-wrap');
-  if (parWrap) {
-    parWrap.classList.toggle('exceeded', isOverPar);
-    parWrap.classList.toggle('flash-red', isOverPar);
-    parWrap.classList.toggle('over-par', isOverPar);
-    const parTitle = `${t('tools')}: ${used}/${par} ★`;
-    parWrap.setAttribute('aria-label', parTitle);
-    parWrap.setAttribute('title', parTitle);
+  const waterTxt = G.st.emitted.toFixed(1);
+  if (hudCache.water !== waterTxt) {
+    hudCache.water = waterTxt;
+    document.getElementById('hud-water').textContent = waterTxt;
   }
-  document.getElementById('hud-water').textContent = G.st.emitted.toFixed(1);
   // time limit (def.time ticks); finish(false) fires at st.tick >= def.time
   const limit = G.def ? G.def.time : 0, leftSec = Math.max(0, (limit - G.st.tick) * TICK);
   const frac = limit > 0 ? Math.max(0, Math.min(1, 1 - G.st.tick / limit)) : 0, lowTime = frac <= 0.2;
+  const fracStr = frac.toFixed(3);
   const timeText = `${Math.ceil(leftSec)} ${t('secShort')}`;
-  document.getElementById('hud-time').textContent = timeText;
-  document.getElementById('hud-time-wrap').classList.toggle('low', lowTime);
-  const tb = document.getElementById('hud-timebar');
-  tb.firstElementChild.style.transform = `scaleX(${frac.toFixed(3)})`;
-  tb.classList.toggle('low', lowTime);
-  tb.setAttribute('aria-valuenow', String(Math.round(frac * 100)));
-  tb.setAttribute('aria-label', t('timeLeft'));
-  tb.setAttribute('aria-valuetext', timeText);
-  tb.title = `${t('timeLeft')}: ${timeText}`;
-  const [s1, s2, s3] = starState(G.st.pools.length && poolCounts().filled === cnt.total);
-  document.getElementById('hud-stars').innerHTML = [s1, s2, s3].map(starSvg).join('');
-  document.getElementById('btn-pause').innerHTML = svg(G.screen === 'play' ? 'pause' : 'play');
-  document.getElementById('btn-sound').innerHTML = svg(settings.musicOn || settings.sfxOn ? 'sound' : 'mute');
-  document.getElementById('btn-sound').classList.toggle('on', settings.musicOn || settings.sfxOn);
+  const timeKey = `${timeText}|${fracStr}|${lowTime}|${settings.lang}`;
+  if (hudCache.time !== timeKey) {
+    hudCache.time = timeKey;
+    document.getElementById('hud-time').textContent = timeText;
+    document.getElementById('hud-time-wrap').classList.toggle('low', lowTime);
+    const tb = document.getElementById('hud-timebar');
+    tb.firstElementChild.style.transform = `scaleX(${fracStr})`;
+    tb.classList.toggle('low', lowTime);
+    tb.setAttribute('aria-valuenow', String(Math.round(frac * 100)));
+    tb.setAttribute('aria-label', t('timeLeft'));
+    tb.setAttribute('aria-valuetext', timeText);
+    tb.title = `${t('timeLeft')}: ${timeText}`;
+  }
+  const [s1, s2, s3] = starState(G.st.pools.length && cnt.filled === cnt.total);
+  const starsKey = `${s1 ? 1 : 0}${s2 ? 1 : 0}${s3 ? 1 : 0}`;
+  if (hudCache.stars !== starsKey) {
+    hudCache.stars = starsKey;
+    document.getElementById('hud-stars').innerHTML = [s1, s2, s3].map(starSvg).join('');
+  }
+  const pauseKey = G.screen === 'play' ? 'pause' : 'play';
+  if (hudCache.pause !== pauseKey) {
+    hudCache.pause = pauseKey;
+    document.getElementById('btn-pause').innerHTML = svg(pauseKey);
+  }
+  const soundOn = !!(settings.musicOn || settings.sfxOn);
+  const soundKey = soundOn ? 'sound' : 'mute';
+  if (hudCache.sound !== soundKey) {
+    hudCache.sound = soundKey;
+    const bs = document.getElementById('btn-sound');
+    bs.innerHTML = svg(soundKey);
+    bs.classList.toggle('on', soundOn);
+  }
 }
 
 function renderTray() {
@@ -3516,6 +3678,12 @@ window.addEventListener('keydown', e => {
     if (isPlayUIButton(e.target) && k === ' ') e.preventDefault();   // on play screen, Space is the water shortcut: prevent also clicking a focused HUD/tray button
     else return;                                                     // let focused controls in menus/overlays handle their own keys
   }
+  if (G.screen === 'result') {   // v2.3: sonuç ekranında klavye kısayolu (R tekrar, N sonraki; günlükte sonraki yok)
+    if (e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT' || e.target.isContentEditable)) return;
+    if (k === 'r') { e.preventDefault(); retryFromResult(); }
+    else if (k === 'n' && !G.daily) { e.preventDefault(); nextFromResult(); }
+    return;
+  }
   if (G.screen !== 'play' && G.screen !== 'pause') return;
   if (k === '1') setTool('stone');
   else if (k === '2') setTool('dam');
@@ -3558,12 +3726,14 @@ function afterBreak(f) {
   if (breakBusy) return; breakBusy = true;
   Arena.portal.midgame().catch(() => false).then(() => { breakBusy = false; f(); });
 }
-on('btn-retry', () => afterBreak(() => { loadLevel(G.idx); showScreen('play'); }));
-on('btn-next', () => {
+function retryFromResult() { afterBreak(() => { loadLevel(G.idx); showScreen('play'); }); }
+function nextFromResult() {
   if (!G.res || !G.res.win) return;
   if (G.idx === LEVEL_COUNT - 1) return showEnd();
   afterBreak(() => startLevel(G.idx + 1));
-});
+}
+on('btn-retry', retryFromResult);
+on('btn-next', nextFromResult);
 on('btn-again', () => afterBreak(() => startLevel(0)));
 on('btn-end-main', () => { G.inLevel = false; showScreen('title'); });
 on('btn-lang-title', () => setLang(settings.lang === 'tr' ? 'en' : 'tr'));
@@ -3582,12 +3752,30 @@ function setQuality(q) {
   writeJSON(SET_KEY, settings);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality === 'low' ? 1 : 1.5));
   if (perfHandle) { perfHandle.stop(); perfHandle = Arena.perf.attach(renderer, { max: perfCap() }); }
-  sun.castShadow = quality !== 'low';
-  if (board) board.terrain.castShadow = quality !== 'low';
+  const hi = quality !== 'low';
+  renderer.shadowMap.enabled = hi;
+  renderer.shadowMap.needsUpdate = true;
+  sun.castShadow = hi;
+  ground.receiveShadow = hi;
+  ground.material.needsUpdate = true;
+  if (flanks) { flanks.receiveShadow = hi; flanks.material.needsUpdate = true; }
+  spring.castShadow = hi;
+  for (const k of TOOL_KINDS) toolMesh[k].castShadow = hi;
+  for (const g of gates) g.group.traverse(m => { if (m.isMesh) m.castShadow = hi; });
+  if (board) board.terrain.castShadow = hi;
   syncSettingsUI();
 }
 on('q-low', () => setQuality('low'));
 on('q-high', () => setQuality('high'));
+function setTheme(th) {
+  settings.theme = th;
+  writeJSON(SET_KEY, settings);
+  applyTheme();
+  syncSettingsUI();
+}
+on('th-auto', () => setTheme('auto'));
+on('th-light', () => setTheme('light'));
+on('th-dark', () => setTheme('dark'));
 on('btn-full', () => {
   try {
     if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
@@ -3622,8 +3810,10 @@ const SKIES = [
 function applyAreaSky() {
   const a = SKIES[G.def ? G.def.area : 0];
   const stage = document.getElementById('stage');
-  // stil-3d: the video's peach sunset over the area's own sky colours
-  stage.style.background = `url(assets/3d/gok.webp) center top / cover no-repeat, linear-gradient(180deg, ${a.top} 0%, ${a.bottom} 70%)`;
+  // stil-3d: the video's peach sunset over the area's own sky colours (skipped on ?noassets)
+  stage.style.background = FLAGS.noassets
+    ? `linear-gradient(180deg, ${a.top} 0%, ${a.bottom} 70%)`
+    : `url(assets/3d/gok.webp) center top / cover no-repeat, linear-gradient(180deg, ${a.top} 0%, ${a.bottom} 70%)`;
   scene.fog.color.setHex(a.fog);
   sun.color.setHex(a.sun);
   sun.intensity = a.sunI;
@@ -3643,7 +3833,7 @@ function sakin(fn) {
   try { return fn(); } finally { Math.random = r; }
 }
 const ST = {
-  ready: false, doku: null, cheer: 0, lastFilled: -1, lastLevel: -1,
+  ready: false, doku: null, cheer: 0, lastFilled: -1, lastLevel: -1, loaded: [], failed: [],
   // [w, h] of each atlas cell's figure as a fraction of the cell (kes.py)
   meta: {
     chibi: [[0.738, 0.977], [0.762, 0.977], [0.746, 0.977], [0.488, 0.977], [0.672, 0.977], [0.57, 0.977], [0.926, 0.977], [0.766, 0.977], [0.586, 0.977]],
@@ -3654,8 +3844,8 @@ const ST = {
 // the video's colours: rosy-white travertine, mint-turquoise water (render constants only)
 CREAM.splice(0, 3, 0.985, 0.95, 0.93); WHITE.splice(0, 3, 1, 0.985, 0.975);
 SHALLOW.splice(0, 3, 0.72, 0.97, 0.93); DEEP.splice(0, 3, 0.24, 0.8, 0.79); FOAM.splice(0, 3, 0.98, 1, 0.99);
-// the sky is the video's sunset picture behind the transparent canvas: the drawn sun, clouds and far range step aside
-sunMesh.visible = false; clouds.visible = false; range.visible = false;
+// the sky is the video's sunset picture behind the transparent canvas: the drawn sun, clouds and far range step aside (unless ?noassets)
+if (!FLAGS.noassets) { sunMesh.visible = false; clouds.visible = false; range.visible = false; }
 // a cell of a 3x3 atlas as its own texture (shares the image), feet at the sprite's anchor
 function stCell(tex, k) {
   const t = tex.clone(); t.repeat.set(1 / 3, 1 / 3);
@@ -3667,8 +3857,8 @@ function stSprite(map, order = 3) {
   const s = new THREE.Sprite(m); s.center.set(0.5, 3 / 256); s.renderOrder = order; s.visible = false; scene.add(s);
   return s;
 }
-sakin(() => {
-  const load = p => new Promise(res => new THREE.TextureLoader().load('assets/3d/' + p, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; res(t); }, undefined, () => res(null)));
+if (!FLAGS.noassets) sakin(() => {
+  const load = p => new Promise(res => new THREE.TextureLoader().load('assets/3d/' + p, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; ST.loaded.push('assets/3d/' + p); res(t); }, undefined, () => { ST.failed.push('assets/3d/' + p); res(null); }));
   Promise.all(['chibi.webp', 'nesne.webp', 'doku.webp'].map(load)).then(tx => sakin(() => {
     if (tx.some(t => !t)) return;   // a missing file keeps the old meshes
     const [chibi, nesne, doku] = tx;
@@ -3943,7 +4133,7 @@ function summary() {
     running: G.running, speed: G.speed, pools: cnt, used: totalUsed(), par: pVal, overPar: totalUsed() > pVal,
     emitted: G.st ? +G.st.emitted.toFixed(2) : 0,
     wasted: G.st ? +G.st.wasted.toFixed(2) : 0, stars: G.res ? G.res.stars : null,
-    assets: { mode: 'procedural', loaded: [], failed: [], noassets: FLAGS.noassets },
+    assets: { mode: ST.ready ? 'stil-3d' : 'procedural', loaded: ST.loaded.slice(), failed: ST.failed.slice(), noassets: FLAGS.noassets },
     quality: FLAGS.low ? 'low' : quality, drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
     fps: fpsNow, errors: errors.length, bot: bot.state, progress: { unlocked: progress.unlocked },
     tutorial: { active: tut.active, step: tut.step, done: isTutorialDone() },
@@ -3972,8 +4162,8 @@ function botTick(dt) {
   if (bot.phase === 'run' && G.screen === 'result') {
     bot.timer += dt;
     if (bot.timer < 0.5) return;
-    bot.state.won.push(G.idx + 1);
     if (!G.res.win) { bot.state.failed.push(G.idx + 1); bot.active = false; bot.phase = 'stopped'; return; }
+    bot.state.won.push(G.idx + 1);
     if (G.idx === LEVEL_COUNT - 1) { showEnd(); bot.phase = 'end'; return; }
     startLevel(G.idx + 1); bot.phase = 'place';
     return;
@@ -3991,7 +4181,7 @@ function frame(now) {
   tutRingUpdate(now);
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  if (!document.hidden && G.running && G.st) {
+  if (!document.hidden && G.running && G.st && G.screen === 'play') {
     G.acc += dt * G.speed;
     let guard = 0;
     while (G.acc >= TICK && G.running && guard++ < 120) { G.acc -= TICK; advance(); }
@@ -4005,14 +4195,20 @@ function frame(now) {
       spawnParticle(sx, sy, sz, (Math.random() - 0.5) * 0.4, 1.2 + Math.random() * 1.2, (Math.random() - 0.5) * 0.4, 0.9);
     }
   }
-  for (let k = 0; k < MAXP; k++) {
-    if (pLife[k] <= 0) { pPos[k * 3 + 1] = -100; continue; }
-    pLife[k] -= dt;
-    pVel[k * 3 + 1] -= 6 * dt;
-    pPos[k * 3] += pVel[k * 3] * dt; pPos[k * 3 + 1] += pVel[k * 3 + 1] * dt; pPos[k * 3 + 2] += pVel[k * 3 + 2] * dt;
-    if (pLife[k] <= 0) pPos[k * 3 + 1] = -100;
+  if (pActive > 0 || pDirty) {
+    let alive = 0;
+    for (let k = 0; k < MAXP; k++) {
+      if (pLife[k] <= 0) { if (pPos[k * 3 + 1] !== -100) pPos[k * 3 + 1] = -100; continue; }
+      pLife[k] -= dt;
+      pVel[k * 3 + 1] -= 6 * dt;
+      pPos[k * 3] += pVel[k * 3] * dt; pPos[k * 3 + 1] += pVel[k * 3 + 1] * dt; pPos[k * 3 + 2] += pVel[k * 3 + 2] * dt;
+      if (pLife[k] <= 0) pPos[k * 3 + 1] = -100;
+      else alive++;
+    }
+    pActive = alive;
+    pDirty = false;
+    pGeo.attributes.position.needsUpdate = true;
   }
-  pGeo.attributes.position.needsUpdate = true;
 
   if (G.dirty && G.st) { refreshTerrain(); refreshTools(); G.dirty = false; G.waterDirty = true; }
   if (G.waterDirty && G.st) { refreshWater(); G.waterDirty = false; }
@@ -4058,7 +4254,7 @@ function boot() {
     startLevel(Math.min(progress.last, progress.unlocked - 1));
     G.running = true; setTrickle(false);
     window.pamukkaleSim(simSec);
-    G.running = true;
+    if (G.screen === 'play') G.running = true;
   } else if (!FLAGS.auto && !Q.has('menu') && !isTutorialDone() && progress.unlocked <= 1 && !Object.keys(progress.stars).length && !glFail) {
     // Instant start: a first-time player lands in level 1, where the tutorial teaches through play; ?menu forces the title
     startLevel(0);
