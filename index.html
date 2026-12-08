@@ -1347,6 +1347,9 @@ h3{font-size:18px}
 .news-list b{display:block;font-size:15px;margin-bottom:2px}
 .rec-line{margin:12px 0 0;font-size:14px;font-weight:700;color:var(--ink-soft);text-align:center}
 .rec-line.new{color:var(--accent)}
+.res-diag{margin:12px 0 0;padding:10px 14px;border-radius:12px;border:1px solid var(--card-border);background:var(--card-bg);text-align:left;font-size:13px;line-height:1.45;color:var(--ink-soft)}
+.res-diag b{display:block;margin-bottom:2px;color:var(--ink);font-weight:800}
+.res-diag p{margin:2px 0 0}
 .best:empty{display:none}   /* boş 'en iyi' hapı başlık ekranında küçük bir leke gibi görünüyordu */
 @media (pointer:coarse){.tut-skip{min-height:44px}}   /* dokunmatik hedef 44px */
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -1822,7 +1825,7 @@ const LEVEL_COUNT = LEVELS.length;
 const SAVE_KEY = 'arena.pamukkale.save', SET_KEY = 'arena.pamukkale.settings', BEST_KEY = 'arena.pamukkale.best', TUTORIAL_KEY = 'arena.pamukkale.tutorial.v1';
 const GAME_URL = 'https://github.com/Furkiozknn';
 const HUB_URL = 'https://furkiozknn.github.io/';
-const VERSION = '2.3', VERSION_DATE = { tr: 'Aralık 2026', en: 'December 2026' };
+const VERSION = '2.4', VERSION_DATE = { tr: 'Aralık 2026', en: 'December 2026' };
 const REC_KEY = 'arena.pamukkale.records', SEEN_KEY = 'arena.pamukkale.seenver';
 const errors = [];
 window.addEventListener('error', e => errors.push(String(e.message || e)));
@@ -1893,13 +1896,21 @@ const S = {
       ['Aydınlık / Karanlık tema seçici', 'Ayarlar ekranından Sistem, Aydınlık ya da Karanlık tema seçilebilir; aydınlık moddaki araç ve kart renkleri düzeltildi.'],
       ['Seviye 1 öğretici ve mobil düzen', 'Öğretici artık 3 yıldızlı set çözümünü gösterir; bildirimler öğreticiyi örtmez ve dar telefonlarda üst çubuk rahatça sığar.'],
       ['Ses, gölge ve kararlılık düzeltmeleri', 'Sekme gizliyken kuş sesleri birikmez, Düşük → Yüksek kalite geçişinde gölgeler açılır ve test bayrakları kaydına dokunmaz.'],
-      ['Hedef, seri ve hızlı tekrar', 'Seviye başında 3 yıldız hedefi gösterilir; üst üste 3★ serin ve toplam istatistiklerin kaydedilir; sonuç ekranında R ile tekrar, N ile sonraki seviye.']
+      ['Takılınca yardım ve hata teşhisi', 'Üst üste iki kez kaybedersen H tuşu bir çözüm hücresini parlatır; kaybedince sonuç ekranı nedenini söyler; su boşa akarsa uyarı çıkar.']
     ],
     recLine: 'Rekor: {n} araç', recNew: 'Yeni rekor: {n} araç (önceki {p})', recTitle: 'rekor {n} araç',
     toastGoal: 'Hedef: ★★★ için en çok {p} araç', toastGoalRec: 'Hedef: ★★★ için en çok {p} araç · rekorun {r}',
     comboLine: '3★ serisi: {n}', comboNew: 'Yeni en iyi 3★ serisi: {n}',
     statsLine: '{w} zafer · {p} havuz · {l} L su · en iyi 3★ serisi {c}',
     retryTip: 'Tekrar dene (R)', nextTip: 'Sonraki seviye (N)',
+    toastSpill: 'Su boşa akıyor: 2★ için hiç su kaçmamalı', toastNudge: 'Hazırsan Başlat\'a bas (Space)',
+    toastHelpOffer: 'Takıldın mı? H tuşu bir çözüm hücresini gösterir', toastHelpOn: 'İpucu: parlayan hücreye {k} koy',
+    toastHelpOff: 'İpucu kapatıldı', toastHelpDone: 'Çözüm araçları yerinde: Başlat\'a bas',
+    toolNames: { stone: 'taş', dam: 'set', split: 'ayırıcı' },
+    diagTitle: 'Neden olmadı?',
+    diagNoTools: 'Hiç araç koymadın; su kendi yoluna gitti. Önce suyun nereye aktığına bak.',
+    diagPools: '{f}/{t} havuz doldu. Eksik havuzlara giden yolu bir taş ya da setle yönlendir.',
+    diagSpill: '{w} L su boşa aktı. Suyun kenardan kaçtığı yeri set ile tutmayı dene.',
     tutSkip: 'Geç', tutGotIt: 'Anladım',
     tutStep1Title: '1. Set Yerleştir', tutStep1Desc: 'Set aracını seçip parlayan noktaya koy: su taşmadan havuza dolar.',
     tutStep2Title: '2. Suyu Başlat', tutStep2Desc: 'Akışı başlatmak için "Suyu başlat" düğmesine bas.',
@@ -1943,13 +1954,21 @@ const S = {
       ['Light / Dark theme switcher', 'Pick System, Light or Dark theme in Settings; tool and card styling in light mode was fixed.'],
       ['Level 1 tutorial and phone layout', 'The tutorial now guides the 3-star dam solution; toasts no longer cover hints and the top bar fits better on narrow phones.'],
       ['Audio, shadow and stability fixes', 'Birdsong no longer queues in background tabs, switching Low to High quality restores shadows, and test flags never overwrite saves.'],
-      ['Goal, streak and quick retry', 'The 3-star goal shows at level start; your 3★ streak and lifetime stats are saved; on the result screen press R to retry or N for the next level.']
+      ['Stuck help and failure diagnosis', 'After two losses in a row, H highlights one solution cell; a lost level explains why on the result screen; spilled water now triggers a warning.']
     ],
     recLine: 'Record: {n} tools', recNew: 'New record: {n} tools (was {p})', recTitle: 'record {n} tools',
     toastGoal: 'Goal: ★★★ with at most {p} tools', toastGoalRec: 'Goal: ★★★ with at most {p} tools · your record {r}',
     comboLine: '3★ streak: {n}', comboNew: 'New best 3★ streak: {n}',
     statsLine: '{w} wins · {p} pools · {l} L water · best 3★ streak {c}',
     retryTip: 'Retry (R)', nextTip: 'Next level (N)',
+    toastSpill: 'Water is spilling: ★★ needs zero spilled water', toastNudge: 'Ready? Press Start (Space)',
+    toastHelpOffer: 'Stuck? Press H to show one solution cell', toastHelpOn: 'Hint: put a {k} on the glowing cell',
+    toastHelpOff: 'Hint hidden', toastHelpDone: 'Solution tools are in place: press Start',
+    toolNames: { stone: 'stone', dam: 'dam', split: 'splitter' },
+    diagTitle: 'Why did it fail?',
+    diagNoTools: 'You placed no tools, so the water took its own path. First look at where it flows.',
+    diagPools: '{f}/{t} pools filled. Steer the route to the missing pools with a stone or dam.',
+    diagSpill: '{w} L of water was spilled. Try holding it back with a dam where it escapes the edge.',
     tutSkip: 'Skip', tutGotIt: 'Got it',
     tutStep1Title: '1. Place a Dam', tutStep1Desc: 'Select the dam and place it on the glowing spot: water fills the pool without spilling.',
     tutStep2Title: '2. Start the Water', tutStep2Desc: 'Press "Start water" to release the spring flow.',
@@ -2296,6 +2315,11 @@ function placeGates(snap, dt = 0) {
 const ghost = new THREE.Mesh(toolGeo.stone, new THREE.MeshLambertMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.5, depthWrite: false }));
 ghost.visible = false;
 scene.add(ghost);
+// v2.4: takılınca çözüm hücresini gösteren parlayan halka (yalnız görsel; simülasyonu etkilemez)
+const helpMark = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.07, 8, 28), new THREE.MeshBasicMaterial({ color: 0xFFD34D, transparent: true, opacity: 0.9, depthWrite: false }));
+helpMark.rotation.x = Math.PI / 2;
+helpMark.visible = false;
+scene.add(helpMark);
 
 // soft round sprite for particles
 const spriteCanvas = document.createElement('canvas');
@@ -2743,7 +2767,8 @@ const G = {
   screen: 'title', inLevel: false, idx: 0, def: null, st: null, n: 0,
   used: { stone: 0, dam: 0, split: 0 }, undo: [], tool: 'stone',
   running: false, speed: 1, acc: 0, dirty: true, waterDirty: true, hover: -1,
-  poolFull: [], calciumTick: -100, lastWin: false, res: null, returnTo: 'title'
+  poolFull: [], calciumTick: -100, lastWin: false, res: null, returnTo: 'title',
+  fails: {}, help: false, spillWarned: false, nudged: false, lastAct: 0, everRan: false   // v2.4: yalnız bellekte (kayıt yok)
 };
 
 function budget(kind) { return G.def.tools[kind] - G.used[kind]; }
@@ -2767,6 +2792,7 @@ function loadLevel(i) {
   G.used = { stone: 0, dam: 0, split: 0 };
   G.undo = [];
   G.running = false; G.acc = 0; G.hover = -1; G.poolFull = []; G.calciumTick = -100;
+  G.help = false; G.spillWarned = false; G.nudged = false; G.everRan = false; G.lastAct = performance.now();
   setTrickle(false);   // a reset or a new level starts with still water: no trickle until it runs again
   buildBoard(G.n);
   view.dist = 9 + G.n * 0.35;   // closer, so the terraces fill the frame
@@ -2959,6 +2985,39 @@ function announceGoal() {
   toast(r !== undefined ? tv('toastGoalRec', { p, r }) : tv('toastGoal', { p }), 'info');
 }
 
+// v2.4: takılınca yardım. Üst üste 2 kayıptan sonra H tuşu çözümün henüz konmamış ilk aracını halkayla gösterir.
+// Puanlama ve simülasyon değişmez; kayıt yok (G.fails yalnız bellekte).
+function helpTarget() {
+  const d = G.def, st = G.st;
+  if (!d || !st || !d.sol || !d.sol.length) return null;
+  for (const [kind, x, y] of d.sol) { const c = y * G.n + x; if (st.tool[c] !== kind) return { kind, c }; }
+  return null;
+}
+function toggleHelp() {
+  if (G.screen !== 'play' || !G.st || tut.active || FLAGS.auto || !G.def || !G.def.sol || !G.def.sol.length) return;
+  G.help = !G.help;
+  const h = G.help ? helpTarget() : null;
+  if (G.help && h) toast(tv('toastHelpOn', { k: t('toolNames')[h.kind] }), 'info');
+  else toast(t(G.help ? 'toastHelpDone' : 'toastHelpOff'), 'info');
+}
+function updateHelp(now) {
+  const h = G.help && G.screen === 'play' && G.st ? helpTarget() : null;
+  if (!h) { helpMark.visible = false; return; }
+  helpMark.visible = true;
+  const s = calm() ? 1 : 1 + 0.12 * Math.sin(now / 220);
+  helpMark.scale.set(s, s, s);
+  helpMark.position.set(cellX(h.c, G.n), PSim.height(G.st, h.c) * HU + 0.28, cellZ(h.c, G.n));
+}
+function offerHelp() {
+  if (FLAGS.auto || QUIET || tut.active || !G.def || !G.def.sol || !G.def.sol.length || (G.fails[G.idx] || 0) < 2) return;
+  if (coarse) {   // dokunmatikte H tuşu yok: halka kendiliğinden açılır
+    G.help = true;
+    const h = helpTarget();
+    if (h) { toast(tv('toastHelpOn', { k: t('toolNames')[h.kind] }), 'info'); return; }
+  }
+  toast(t('toastHelpOffer'), 'info');
+}
+
 function startLevel(i) {
   if (glFail) return;
   if (i > progress.unlocked - 1) return toast(t('toastLocked'), 'bad');
@@ -2975,6 +3034,7 @@ function startLevel(i) {
       if (window.matchMedia && matchMedia('(max-height:520px) and (orientation:landscape)').matches) toast(t('gateTutorial'), 'info');
     } else showHintBar(() => levelName(i), () => levelHint(i));
     announceGoal();
+    offerHelp();
     maybeTouchHint();
   }
 }
@@ -2999,6 +3059,7 @@ function placeAt(i, kind = G.tool) {
   if (st.tool[i]) { toast(t('toastOccupied'), 'bad'); return false; }
   if (budget(kind) <= 0) { toast(t('toastNoTool'), 'bad'); return false; }
   PSim.place(st, kind, i);
+  G.lastAct = performance.now();
   G.used[kind]++;
   G.undo.push({ op: 'place', i, tool: kind });
   G.dirty = true;
@@ -3037,7 +3098,8 @@ function undoLast() {
 function setRunning(on) {
   if (G.screen !== 'play' && G.screen !== 'pause') return;
   G.running = on;
-  if (on) { G.acc = 0; toast(t('toastStart'), 'good'); }
+  G.lastAct = performance.now();
+  if (on) { G.acc = 0; G.everRan = true; toast(t('toastStart'), 'good'); }
   else if (G.st && G.st.tick > 0) toast(t('toastStop'), 'info');
   setTrickle(on);
   renderTray();
@@ -3056,6 +3118,7 @@ function resetLevel() {
   showScreen('play');
   if (tut.active) setTutStep(1);
   toast(t('toastReset'), 'info');
+  offerHelp();
 }
 
 // advances one tick and checks for the end of the level
@@ -3073,6 +3136,10 @@ function advance() {
     tutUpdateUI(true);
   }
   G.waterDirty = true;
+  if (!G.spillWarned && !FLAGS.auto && !tut.active && st.wasted >= 0.01) {   // v2.4: ★★ için su kaçmamalı; ilk kaçışta bir kez uyar
+    G.spillWarned = true;
+    toast(t('toastSpill'), 'bad');
+  }
   st.pools.forEach((p, k) => {
     const full = st.w[p.i] >= p.m - 1e-6;
     if (full && !G.poolFull[k]) {
@@ -3114,6 +3181,7 @@ function finish(win) {
     sfxFail();
     toast(t('toastTimeUp'), 'bad');
   }
+  if (!FLAGS.auto) { if (win) delete G.fails[G.idx]; else G.fails[G.idx] = (G.fails[G.idx] || 0) + 1; }
   if (win) {
     winFx();
     arenaAward('first', 'awFirst');
@@ -3183,7 +3251,18 @@ function showResult() {
   ).join('');
   const recHtml = r.win && G.rec && !G.daily ? `<p class="rec-line${G.rec.isNew ? ' new' : ''}">${G.rec.isNew ? tv('recNew', { n: G.rec.n, p: G.rec.p }) : tv('recLine', { n: G.rec.n })}</p>` : '';
   const comboHtml = r.win && G.combo && G.combo.n >= 2 ? `<p class="rec-line${G.combo.isBest ? ' new' : ''}">${tv(G.combo.isBest ? 'comboNew' : 'comboLine', { n: G.combo.n })}</p>` : '';
-  document.getElementById('res-list').innerHTML = `<div class="res-bento">${metricCards}</div><div class="res-objectives">${objCards}</div>${recHtml}${comboHtml}`;
+  // v2.4: kayıpta kısa teşhis (neden olmadı + ne denemeli); yalnız metin, puanlama değişmez
+  let diagHtml = '';
+  if (!r.win) {
+    const lines = [];
+    if (used === 0) lines.push(t('diagNoTools'));
+    else {
+      if (cnt.filled < cnt.total) lines.push(tv('diagPools', { f: cnt.filled, t: cnt.total }));
+      if (G.st.wasted >= 0.01) lines.push(tv('diagSpill', { w: G.st.wasted.toFixed(1) }));
+    }
+    if (lines.length) diagHtml = `<div class="res-diag"><b>${t('diagTitle')}</b>${lines.map(x => `<p>${x}</p>`).join('')}</div>`;
+  }
+  document.getElementById('res-list').innerHTML = `<div class="res-bento">${metricCards}</div><div class="res-objectives">${objCards}</div>${diagHtml}${recHtml}${comboHtml}`;
   document.getElementById('btn-retry').title = t('retryTip');
   document.getElementById('btn-next').title = t('nextTip');
   const next = document.getElementById('btn-next');
@@ -3218,6 +3297,7 @@ const OVERLAYS = { title: 'ov-title', areas: 'ov-areas', settings: 'ov-settings'
 function showScreen(name) {
   if (name === 'title' || name === 'areas') G.daily = null;
   G.screen = name;
+  if (name === 'play') G.lastAct = performance.now();
   for (const k in OVERLAYS) document.getElementById(OVERLAYS[k]).classList.toggle('hidden', k !== name);
   const inGame = name === 'play' || name === 'pause' || name === 'result';
   document.getElementById('hud').classList.toggle('hidden', !inGame || !G.inLevel);
@@ -3691,6 +3771,7 @@ window.addEventListener('keydown', e => {
   else if (k === 'g' && G.st && G.st.gates.length) toggleGate(G.st.gate[G.hover] ? G.hover : G.st.gates.length === 1 ? G.st.gates[0] : -1);
   else if (k === ' ') { e.preventDefault(); if (G.screen === 'play') toggleRun(); }
   else if (k === 'f' || k === 'F') { G.speed = G.speed > 1 ? 1 : 3; renderTray(); }
+  else if (k === 'h') toggleHelp();
   else if (k === 'r' || k === 'R') resetLevel();
   else if (k === 'z' || k === 'Z') undoLast();
 });
@@ -3726,7 +3807,7 @@ function afterBreak(f) {
   if (breakBusy) return; breakBusy = true;
   Arena.portal.midgame().catch(() => false).then(() => { breakBusy = false; f(); });
 }
-function retryFromResult() { afterBreak(() => { loadLevel(G.idx); showScreen('play'); }); }
+function retryFromResult() { afterBreak(() => { loadLevel(G.idx); showScreen('play'); offerHelp(); }); }
 function nextFromResult() {
   if (!G.res || !G.res.win) return;
   if (G.idx === LEVEL_COUNT - 1) return showEnd();
@@ -4221,6 +4302,12 @@ function frame(now) {
     if (G.inLevel && (G.screen === 'play' || G.screen === 'pause')) renderHUD();
   }
   if (G.screen === 'play' || G.screen === 'pause') updateGhost(); else ghost.visible = false;
+  updateHelp(now);
+  // v2.4: araç koyup Başlat'a basmayı unutana tek seferlik hatırlatma (12 sn hareketsizlik)
+  if (!G.nudged && G.screen === 'play' && G.st && !G.running && !G.everRan && !tut.active && !FLAGS.auto && now - G.lastAct > 12000 && totalUsed() > 0) {
+    G.nudged = true;
+    toast(t('toastNudge'), 'info');
+  }
 
   const still = calm();   // reduce motion: the clouds and the title / ending camera stand still
   if (!still) clouds.position.x = Math.sin(now / 12000) * 2;

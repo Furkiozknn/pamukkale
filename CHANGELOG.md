@@ -1,5 +1,14 @@
 # Değişiklik günlüğü
 
+## v2.4 · Aralık 2026
+
+Yeni
+- **Takılınca yardım:** aynı seviyede üst üste 2 kayıptan sonra yeniden denerken bir ipucu bildirimi çıkar; `H` tuşu çözümün henüz konmamış ilk aracını parlayan halkayla gösterir (tekrar `H` kapatır). Yalnız bellekte tutulur, kayıt anahtarı yok; öğreticide ve `?auto`'da kapalı.
+- **Kayıp teşhisi:** kaybedince sonuç ekranında "Neden olmadı?" kutusu hangi havuzların dolmadığını, ne kadar su kaçtığını ve ne denenebileceğini söyler.
+- **Canlı geri bildirim:** su ilk kez boşa aktığında (2★ kaybı) bir kez uyarı çıkar; araç koyup 12 sn Başlat'a basmayana tek seferlik hatırlatma gösterilir.
+
+Dokunulmayanlar: su simülasyonu (`PSim`), `LEVELS`, puanlama, tüm kayıt anahtarları. Yenilikler penceresinin 4. maddesi bu sürümü anlatacak şekilde değişti (madde sayısı 4).
+
 ## v2.3 · Aralık 2026
 
 Yeni
