@@ -45,6 +45,12 @@
 
 </details>
 
+## What's new in v2.3 (December 2026)
+
+- **3-star goal at level start:** a toast shows the tool count for ★★★ (and your record when you have one).
+- **3★ streak and lifetime stats:** consecutive 3-star wins are counted (shown on the result screen); the main menu shows total wins, pools, water and best streak (`arena.pamukkale.stats`).
+- **Quick retry on the result screen:** press `R` to retry, `N` for the next level.
+
 ## What's new in v2.2 (December 2026)
 
 - **Theme switcher & light-mode fix:** Pick **System**, **Light**, or **Dark** theme in Settings; light mode no longer inherits dark tool and card styles.

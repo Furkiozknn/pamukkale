@@ -1,5 +1,14 @@
 # Değişiklik günlüğü
 
+## v2.3 · Aralık 2026
+
+Yeni
+- **3★ hedefi bildirimi:** seviye (ve günlük meydan okuma) başlarken "★★★ için en çok N araç" bildirimi çıkar; varsa kişisel rekor da yazılır.
+- **3★ serisi ve ömür boyu istatistik:** üst üste 3 yıldızlı kazançlar sayılır (sonuç ekranında 2 ve üstü gösterilir; 3★'dan az kazanç seriyi sıfırlar, kayıp bozmaz). Ana menüde toplam zafer, havuz, su ve en iyi seri görünür. Yeni kayıt anahtarı: `arena.pamukkale.stats`.
+- **Sonuç ekranında klavye kısayolu:** `R` tekrar dener, `N` sonraki seviyeye geçer (günlükte yalnız `R`).
+
+Dokunulmayanlar: su simülasyonu (`PSim`), `LEVELS`, puanlama, mevcut kayıt anahtarları. Yenilikler penceresinin 4. maddesi bu sürümü anlatacak şekilde değişti (madde sayısı 4).
+
 ## v2.2 · Aralık 2026
 
 Yeni

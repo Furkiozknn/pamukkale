@@ -1520,6 +1520,7 @@ h3{font-size:18px}
       <button class="btn" id="btn-news"><span data-i18n="news">Yenilikler</span><small class="ver-chip" id="ver-chip"></small></button>
     </div>
     <div class="best" id="best-line"></div>
+    <div class="best" id="stats-line" style="margin-top:6px;font-size:12px;font-weight:600"></div>
     <div class="row"><button class="btn small" id="btn-lang-title">TR / EN</button></div>
   </div>
   <div class="footer"><a href="https://github.com/Furkiozknn" target="_blank" rel="noopener">Claude Game Arena</a> · built by Claude Haiku 5.5</div>
@@ -1821,7 +1822,7 @@ const LEVEL_COUNT = LEVELS.length;
 const SAVE_KEY = 'arena.pamukkale.save', SET_KEY = 'arena.pamukkale.settings', BEST_KEY = 'arena.pamukkale.best', TUTORIAL_KEY = 'arena.pamukkale.tutorial.v1';
 const GAME_URL = 'https://github.com/Furkiozknn';
 const HUB_URL = 'https://furkiozknn.github.io/';
-const VERSION = '2.2', VERSION_DATE = { tr: 'Aralık 2026', en: 'December 2026' };
+const VERSION = '2.3', VERSION_DATE = { tr: 'Aralık 2026', en: 'December 2026' };
 const REC_KEY = 'arena.pamukkale.records', SEEN_KEY = 'arena.pamukkale.seenver';
 const errors = [];
 window.addEventListener('error', e => errors.push(String(e.message || e)));
@@ -1848,6 +1849,10 @@ const progress = readJSON(SAVE_KEY, { unlocked: 1, stars: {}, last: 0 });
 const best = readJSON(BEST_KEY, { stars: 0, done: 0 });
 const records = readJSON(REC_KEY, {});   // v2.1: seviye -> kazanılan en az araç sayısı (yerel rekor)
 const seenVer = readJSON(SEEN_KEY, { v: '' });
+// v2.3: ömür boyu istatistik + üst üste 3★ serisi (yalnız kayıt/yazı katmanı; simülasyon okumaz)
+const STATS_KEY = 'arena.pamukkale.stats';
+const stats = readJSON(STATS_KEY, { wins: 0, fails: 0, pools: 0, water: 0, combo: 0, bestCombo: 0 });
+for (const k in stats) { const v = Number(stats[k]); stats[k] = (v >= 0 && isFinite(v)) ? v : 0; }   // bozuk kayıt: sayıya sıfırla
 let quality = FLAGS.low ? 'low' : settings.quality;
 
 // ---------- text (TR default, EN toggle) ----------
@@ -1888,9 +1893,13 @@ const S = {
       ['Aydınlık / Karanlık tema seçici', 'Ayarlar ekranından Sistem, Aydınlık ya da Karanlık tema seçilebilir; aydınlık moddaki araç ve kart renkleri düzeltildi.'],
       ['Seviye 1 öğretici ve mobil düzen', 'Öğretici artık 3 yıldızlı set çözümünü gösterir; bildirimler öğreticiyi örtmez ve dar telefonlarda üst çubuk rahatça sığar.'],
       ['Ses, gölge ve kararlılık düzeltmeleri', 'Sekme gizliyken kuş sesleri birikmez, Düşük → Yüksek kalite geçişinde gölgeler açılır ve test bayrakları kaydına dokunmaz.'],
-      ['Daha akıcı çizim', 'Durgun suda ve boş parçacıklarda gereksiz GPU yükü kaldırıldı; üst çubuk yalnız değer değiştiğinde yenilenir.']
+      ['Hedef, seri ve hızlı tekrar', 'Seviye başında 3 yıldız hedefi gösterilir; üst üste 3★ serin ve toplam istatistiklerin kaydedilir; sonuç ekranında R ile tekrar, N ile sonraki seviye.']
     ],
     recLine: 'Rekor: {n} araç', recNew: 'Yeni rekor: {n} araç (önceki {p})', recTitle: 'rekor {n} araç',
+    toastGoal: 'Hedef: ★★★ için en çok {p} araç', toastGoalRec: 'Hedef: ★★★ için en çok {p} araç · rekorun {r}',
+    comboLine: '3★ serisi: {n}', comboNew: 'Yeni en iyi 3★ serisi: {n}',
+    statsLine: '{w} zafer · {p} havuz · {l} L su · en iyi 3★ serisi {c}',
+    retryTip: 'Tekrar dene (R)', nextTip: 'Sonraki seviye (N)',
     tutSkip: 'Geç', tutGotIt: 'Anladım',
     tutStep1Title: '1. Set Yerleştir', tutStep1Desc: 'Set aracını seçip parlayan noktaya koy: su taşmadan havuza dolar.',
     tutStep2Title: '2. Suyu Başlat', tutStep2Desc: 'Akışı başlatmak için "Suyu başlat" düğmesine bas.',
@@ -1934,9 +1943,13 @@ const S = {
       ['Light / Dark theme switcher', 'Pick System, Light or Dark theme in Settings; tool and card styling in light mode was fixed.'],
       ['Level 1 tutorial and phone layout', 'The tutorial now guides the 3-star dam solution; toasts no longer cover hints and the top bar fits better on narrow phones.'],
       ['Audio, shadow and stability fixes', 'Birdsong no longer queues in background tabs, switching Low to High quality restores shadows, and test flags never overwrite saves.'],
-      ['Smoother rendering', 'Removed idle GPU uploads for still water and empty particles, and the HUD only updates when values change.']
+      ['Goal, streak and quick retry', 'The 3-star goal shows at level start; your 3★ streak and lifetime stats are saved; on the result screen press R to retry or N for the next level.']
     ],
     recLine: 'Record: {n} tools', recNew: 'New record: {n} tools (was {p})', recTitle: 'record {n} tools',
+    toastGoal: 'Goal: ★★★ with at most {p} tools', toastGoalRec: 'Goal: ★★★ with at most {p} tools · your record {r}',
+    comboLine: '3★ streak: {n}', comboNew: 'New best 3★ streak: {n}',
+    statsLine: '{w} wins · {p} pools · {l} L water · best 3★ streak {c}',
+    retryTip: 'Retry (R)', nextTip: 'Next level (N)',
     tutSkip: 'Skip', tutGotIt: 'Got it',
     tutStep1Title: '1. Place a Dam', tutStep1Desc: 'Select the dam and place it on the glowing spot: water fills the pool without spilling.',
     tutStep2Title: '2. Start the Water', tutStep2Desc: 'Press "Start water" to release the spring flow.',
@@ -2938,6 +2951,14 @@ function stopTutorial(clearStorage = false) {
   }
 }
 
+// v2.3: seviye başında 3★ hedefi (par) ve varsa kişisel rekor; yalnız bildirim, puanlama değişmez
+function announceGoal() {
+  if (FLAGS.auto || !G.def) return;
+  const p = levelPar(G.def), r = G.daily ? undefined : records[G.idx];
+  if (!(p > 0)) return;
+  toast(r !== undefined ? tv('toastGoalRec', { p, r }) : tv('toastGoal', { p }), 'info');
+}
+
 function startLevel(i) {
   if (glFail) return;
   if (i > progress.unlocked - 1) return toast(t('toastLocked'), 'bad');
@@ -2953,6 +2974,7 @@ function startLevel(i) {
       showHintBar(() => levelName(i), () => t('gateTutorial'), 14000);
       if (window.matchMedia && matchMedia('(max-height:520px) and (orientation:landscape)').matches) toast(t('gateTutorial'), 'info');
     } else showHintBar(() => levelName(i), () => levelHint(i));
+    announceGoal();
     maybeTouchHint();
   }
 }
@@ -3098,7 +3120,26 @@ function finish(win) {
     if (stars === 3) arenaAward('perfect', 'awPerfect');
     if (LEVELS.every((d, k) => progress.stars[k] > 0)) arenaAward('all', 'awAll');
   }
+  noteStats(win, stars);
   showResult();
+}
+
+// v2.3: ömür boyu istatistik ve üst üste 3★ serisi. Kayıp seriyi bozmaz (yeniden deneme doğal); 3★'dan az kazanç seriyi sıfırlar.
+function noteStats(win, stars) {
+  G.combo = null;
+  if (FLAGS.auto || !G.st) return;
+  if (win) {
+    stats.wins++;
+    stats.pools += G.st.pools.length;
+    stats.water = Math.round((stats.water + G.st.emitted) * 10) / 10;
+    if (stars === 3) {
+      stats.combo++;
+      const isBest = stats.combo > stats.bestCombo;
+      if (isBest) stats.bestCombo = stats.combo;
+      G.combo = { n: stats.combo, isBest: isBest && stats.combo >= 2 };
+    } else stats.combo = 0;
+  } else stats.fails++;
+  writeJSON(STATS_KEY, stats);
 }
 
 // v2.1: yerel seviye rekoru (en az araçla kazanma) ve zafer efekti. Yalnız görsel/ses katmanı; su simülasyonu bunları okumaz.
@@ -3141,7 +3182,10 @@ function showResult() {
     `<div class="res-obj-item ${on ? 'on' : ''}"><div class="obj-badge">${on ? svg('check') : ''}</div><span class="obj-label">${a}</span><span class="obj-star">★</span></div>`
   ).join('');
   const recHtml = r.win && G.rec && !G.daily ? `<p class="rec-line${G.rec.isNew ? ' new' : ''}">${G.rec.isNew ? tv('recNew', { n: G.rec.n, p: G.rec.p }) : tv('recLine', { n: G.rec.n })}</p>` : '';
-  document.getElementById('res-list').innerHTML = `<div class="res-bento">${metricCards}</div><div class="res-objectives">${objCards}</div>${recHtml}`;
+  const comboHtml = r.win && G.combo && G.combo.n >= 2 ? `<p class="rec-line${G.combo.isBest ? ' new' : ''}">${tv(G.combo.isBest ? 'comboNew' : 'comboLine', { n: G.combo.n })}</p>` : '';
+  document.getElementById('res-list').innerHTML = `<div class="res-bento">${metricCards}</div><div class="res-objectives">${objCards}</div>${recHtml}${comboHtml}`;
+  document.getElementById('btn-retry').title = t('retryTip');
+  document.getElementById('btn-next').title = t('nextTip');
   const next = document.getElementById('btn-next');
   const last = G.idx === LEVEL_COUNT - 1;
   next.textContent = last ? t('ending') : t('next');
@@ -3208,6 +3252,8 @@ function renderTitle() {
   cont.classList.toggle('hidden', !started);
   const bl = document.getElementById('best-line');
   bl.textContent = best.stars > 0 ? `${t('best')}: ${best.stars}/${LEVEL_COUNT * 3} ★ · ${best.done}/${LEVEL_COUNT}` : '';
+  const sl = document.getElementById('stats-line');
+  if (sl) sl.textContent = stats.wins > 0 ? tv('statsLine', { w: stats.wins, p: stats.pools, l: Math.round(stats.water), c: stats.bestCombo }) : '';
   const d = dailyInfo();
   document.getElementById('btn-daily').classList.toggle('hidden', !d);
   if (d) document.getElementById('daily-info').textContent = tv(d.done ? 'dailyDone' : 'dailyInfo', { s: d.streak, b: d.best });
@@ -3226,6 +3272,7 @@ function startDaily() {
   loadLevel(d.idx);
   showScreen('play');
   showHintBar(() => t('daily'), () => (LEVELS[d.idx].gates ? t('gateTutorial') : levelHint(d.idx)), LEVELS[d.idx].gates ? 14000 : 6500);
+  announceGoal();
 }
 function totalStars() { let s = 0, n = 0; for (const k in progress.stars) { s += progress.stars[k]; if (progress.stars[k] > 0) n++; } return { s, n }; }
 function shareResult(ending) {
@@ -3631,6 +3678,12 @@ window.addEventListener('keydown', e => {
     if (isPlayUIButton(e.target) && k === ' ') e.preventDefault();   // on play screen, Space is the water shortcut: prevent also clicking a focused HUD/tray button
     else return;                                                     // let focused controls in menus/overlays handle their own keys
   }
+  if (G.screen === 'result') {   // v2.3: sonuç ekranında klavye kısayolu (R tekrar, N sonraki; günlükte sonraki yok)
+    if (e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT' || e.target.isContentEditable)) return;
+    if (k === 'r') { e.preventDefault(); retryFromResult(); }
+    else if (k === 'n' && !G.daily) { e.preventDefault(); nextFromResult(); }
+    return;
+  }
   if (G.screen !== 'play' && G.screen !== 'pause') return;
   if (k === '1') setTool('stone');
   else if (k === '2') setTool('dam');
@@ -3673,12 +3726,14 @@ function afterBreak(f) {
   if (breakBusy) return; breakBusy = true;
   Arena.portal.midgame().catch(() => false).then(() => { breakBusy = false; f(); });
 }
-on('btn-retry', () => afterBreak(() => { loadLevel(G.idx); showScreen('play'); }));
-on('btn-next', () => {
+function retryFromResult() { afterBreak(() => { loadLevel(G.idx); showScreen('play'); }); }
+function nextFromResult() {
   if (!G.res || !G.res.win) return;
   if (G.idx === LEVEL_COUNT - 1) return showEnd();
   afterBreak(() => startLevel(G.idx + 1));
-});
+}
+on('btn-retry', retryFromResult);
+on('btn-next', nextFromResult);
 on('btn-again', () => afterBreak(() => startLevel(0)));
 on('btn-end-main', () => { G.inLevel = false; showScreen('title'); });
 on('btn-lang-title', () => setLang(settings.lang === 'tr' ? 'en' : 'tr'));
