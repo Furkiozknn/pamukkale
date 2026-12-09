@@ -263,7 +263,14 @@ async function layoutRun([w, h]) {
     const { page, errors } = await openPage(ctx, `${origin}/cand/${GAME.entry}${L.query}`);
     await page.evaluate(() => document.fonts.ready);
     await withTimeout(frames(page, 30), 60000, `layout frames ${w}x${h}`);
-    const res = await page.evaluate((sels) => {
+    // The ?auto bot may open a full-screen overlay (#ov-result) at measure time and cover the HUD buttons.
+    // Measure only while no overlay is visible: wait (bounded) for it to close, retry a few times, else measure anyway.
+    const OV = L.overlaySelector || '[id^="ov-"]';
+    const overlayUp = () => page.evaluate((sel) => [...document.querySelectorAll(sel)].some((el) => {
+      const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+      return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0 && r.width * r.height > 0;
+    }), OV);
+    const measure = () => page.evaluate((sels) => {
       const name = (el) => el.id ? '#' + el.id : el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : '') + (el.textContent.trim() ? ` "${el.textContent.trim().slice(0, 20)}"` : '');
       const seen = new Set(), out = { checked: 0, offenders: [] };
       for (const el of sels.flatMap((s) => [...document.querySelectorAll(s)])) {
@@ -279,6 +286,13 @@ async function layoutRun([w, h]) {
       }
       return out;
     }, L.selectors);
+    let res;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const deadline = Date.now() + 5000;
+      while (Date.now() < deadline && await overlayUp()) await frames(page, 5);
+      res = await measure();
+      if (!res.offenders.length || !(await overlayUp())) break; // clean, or offenders not explained by an overlay: real result
+    }
     consoleCheck(`layout ${w}x${h}`, errors);
     return res;
   } finally { await ctx.close(); }
